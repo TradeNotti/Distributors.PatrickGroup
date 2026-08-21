@@ -1,0 +1,130 @@
+:root {
+  --color-bg: #17150f;
+  --color-surface: #241f14;
+  --color-text: #ffffff;
+  --color-muted: color-mix(in srgb, #ffffff 60%, transparent);
+  --color-divider: color-mix(in srgb, #ffffff 16%, transparent);
+  --color-accent: #d99e00;
+  --color-accent-strong: #efc02a;
+  --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+.page {
+  min-height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.card {
+  width: 100%;
+  max-width: 380px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-divider);
+  border-radius: 16px;
+  padding: 32px 28px;
+  text-align: center;
+}
+
+.brand {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+  margin-bottom: 18px;
+}
+
+.dist-name {
+  font-size: 22px;
+  font-weight: 700;
+  margin: 0 0 4px;
+}
+
+.dist-sub {
+  font-size: 13px;
+  color: var(--color-muted);
+  margin: 0 0 28px;
+}
+
+.stat-count {
+  font-size: 48px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--color-accent-strong);
+}
+
+.stat-count-label {
+  font-size: 12px;
+  color: var(--color-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-top: 8px;
+}
+
+.rank-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+  margin: 26px 0 4px;
+  padding-top: 22px;
+  border-top: 1px solid var(--color-divider);
+}
+
+.rank-value {
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.rank-total {
+  font-size: 14px;
+  color: var(--color-muted);
+}
+
+.gap-line {
+  font-size: 13.5px;
+  color: var(--color-muted);
+  margin-top: 14px;
+  line-height: 1.5;
+}
+
+.gap-line strong {
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+.lede-line {
+  font-size: 13.5px;
+  color: var(--color-accent-strong);
+  margin-top: 14px;
+  font-weight: 600;
+}
+
+.notice {
+  font-size: 14px;
+  color: var(--color-muted);
+  line-height: 1.6;
+}
+
+.notice strong {
+  color: var(--color-text);
+}
