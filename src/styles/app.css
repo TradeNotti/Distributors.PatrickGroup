@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap');
+
 :root {
   --color-bg: #17150f;
   --color-surface: #241f14;
@@ -6,7 +8,9 @@
   --color-divider: color-mix(in srgb, #ffffff 16%, transparent);
   --color-accent: #d99e00;
   --color-accent-strong: #efc02a;
-  --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  /* Same face as the internal Patrick Group app, for brand consistency
+     between the two sites. */
+  --font: "Archivo", system-ui, sans-serif;
 }
 
 * {
@@ -55,7 +59,7 @@ body {
 
 .dist-name {
   font-size: 22px;
-  font-weight: 700;
+  font-weight: 800;
   margin: 0 0 4px;
 }
 
@@ -92,7 +96,7 @@ body {
 
 .rank-value {
   font-size: 26px;
-  font-weight: 700;
+  font-weight: 800;
 }
 
 .rank-total {
