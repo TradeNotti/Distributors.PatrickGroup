@@ -56,6 +56,11 @@ create table if not exists store_orders (
   status text not null default 'pending',
   created_at timestamptz not null default now()
 );
+-- Payment is requested at checkout (not on delivery) — which mobile money
+-- network to send the request to. No gateway is wired up yet (see
+-- README), so this only records intent; 'awaiting_payment' is the actual
+-- status new orders get until a real integration can flip it to 'paid'.
+alter table store_orders add column if not exists payment_provider text;
 
 create table if not exists store_order_items (
   id serial primary key,

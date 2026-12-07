@@ -30,7 +30,7 @@ function NotFoundCard() {
     <div className="page">
       <div className="card">
         <div className="brand">Nzei</div>
-        <p className="notice">This page doesn't exist.</p>
+        <p className="notice">Ukurasa huu haupo.</p>
       </div>
     </div>
   );
@@ -42,8 +42,8 @@ function InvalidLinkCard() {
       <div className="card">
         <div className="brand">Nzei</div>
         <p className="notice">
-          This link isn't valid. Check that you copied the full URL, or ask Nzei for your link
-          again.
+          Kiungo hiki si sahihi. Hakikisha umenakili URL nzima, au muulize Nzei akupe kiungo chako
+          tena.
         </p>
       </div>
     </div>
@@ -55,17 +55,16 @@ function ErrorCard() {
     <div className="page">
       <div className="card">
         <div className="brand">Nzei</div>
-        <p className="notice">Something went wrong loading your stats. Please try again shortly.</p>
+        <p className="notice">Hitilafu imetokea wakati wa kupakia takwimu zako. Tafadhali jaribu tena baadaye.</p>
       </div>
     </div>
   );
 }
 
 function gapMessage(stats: DistributorStats): string {
-  if (stats.gapAbove === null) return "You're currently #1 — no one ranks above you.";
-  if (stats.gapAbove === 0) return "You're tied with the distributor ranked just above you.";
-  const deliveries = stats.gapAbove === 1 ? 'delivery' : 'deliveries';
-  return `${stats.gapAbove} ${deliveries} behind the distributor ranked just above you.`;
+  if (stats.gapAbove === null) return 'Kwa sasa upo nafasi ya #1 — hakuna aliye juu yako.';
+  if (stats.gapAbove === 0) return 'Uko sawa na msambazaji aliye juu yako moja kwa moja.';
+  return `Uko nyuma kwa usafirishaji ${stats.gapAbove} wa msambazaji aliye juu yako.`;
 }
 
 function DistributorPage({ token }: { token: string }) {
@@ -98,14 +97,14 @@ function DistributorPage({ token }: { token: string }) {
       <div className="card">
         <div className="brand">Nzei</div>
         <h1 className="dist-name">{stats.name}</h1>
-        <p className="dist-sub">Distributor ranking</p>
+        <p className="dist-sub">Nafasi ya msambazaji</p>
 
         <div className="stat-count">{stats.deliveryCount}</div>
-        <div className="stat-count-label">deliveries recorded</div>
+        <div className="stat-count-label">usafirishaji uliorekodiwa</div>
 
         <div className="rank-row">
           <span className="rank-value">
-            #{stats.rank} <span className="rank-total">of {stats.total}</span>
+            #{stats.rank} <span className="rank-total">kati ya {stats.total}</span>
           </span>
         </div>
 
@@ -125,9 +124,10 @@ function StoreHeader({ navigate }: { navigate: (path: string) => void }) {
     <header className="store-header">
       <button className="store-header-logo" onClick={() => navigate('/')}>
         <img src="/brand/logo-green.png" alt="Nzei" />
+        <span className="store-header-tagline">Asili ya Ladha</span>
       </button>
       <button className="store-header-cart" onClick={() => navigate('/cart')}>
-        Cart{itemCount > 0 ? ` (${itemCount})` : ''}
+        Kikapu{itemCount > 0 ? ` (${itemCount})` : ''}
       </button>
     </header>
   );

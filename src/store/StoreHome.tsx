@@ -3,6 +3,9 @@ import { useCart } from '../cart/CartContext';
 import { fetchProducts, formatTzs } from '../lib/store-api';
 import type { Product } from '../lib/store-api';
 
+const SUPPORT_PHONE = '+255 747 071 214';
+const SUPPORT_PHONE_HREF = 'tel:+255747071214';
+
 function ProductCard({ product }: { product: Product }) {
   const { addItem } = useCart();
   const [added, setAdded] = useState(false);
@@ -17,20 +20,20 @@ function ProductCard({ product }: { product: Product }) {
     <div className="product-card">
       <div className="product-card-image">
         {product.image_path ? (
-          <img src={product.image_path} alt={`${product.name} ${product.size_liters}L`} />
+          <img src={product.image_path} alt={`${product.name} - lita ${product.size_liters}`} />
         ) : (
           <div className="product-card-placeholder">
             <span>{product.size_liters}L</span>
-            <small>Photo coming soon</small>
+            <small>Picha inakuja hivi karibuni</small>
           </div>
         )}
       </div>
       <div className="product-card-body">
         <div className="product-card-name">{product.name}</div>
-        <div className="product-card-size">{product.size_liters}L jerry can</div>
+        <div className="product-card-size">Galoni ya lita {product.size_liters}</div>
         <div className="product-card-price">{formatTzs(product.price_tzs)}</div>
         <button className="btn btn-primary" onClick={handleAdd}>
-          {added ? 'Added' : 'Add to cart'}
+          {added ? 'Imeongezwa' : 'Ongeza kwenye Kikapu'}
         </button>
       </div>
     </div>
@@ -52,19 +55,20 @@ export default function StoreHome({ navigate }: { navigate: (path: string) => vo
       <section className="hero">
         <img src="/brand/logo-green.png" alt="Nzei" className="hero-logo" />
         <p className="hero-tagline">Asili ya Ladha</p>
-        <h1 className="hero-title">Pure sunflower cooking oil, from Tanzania to your kitchen.</h1>
+        <h1 className="hero-title">Mafuta safi ya alizeti, kutoka Tanzania hadi jikoni kwako.</h1>
         <p className="hero-sub">
-          Free, next-day delivery within Dar es Salaam. Pay by mobile money when your order arrives.
+          Usafirishaji wa bure, siku inayofuata, ndani ya Dar es Salaam. Malipo yanafanyika papo hapo unapoagiza,
+          kwa njia ya pesa za simu.
         </p>
         <button className="btn btn-primary btn-lg" onClick={() => document.getElementById('shop')?.scrollIntoView({ behavior: 'smooth' })}>
-          Shop now
+          Nunua sasa
         </button>
       </section>
 
       <section id="shop" className="product-section">
-        <h2 className="section-title">Our oil</h2>
-        {error && <p className="notice">Couldn't load products right now. Please try again shortly.</p>}
-        {!error && !products && <p className="notice">Loading…</p>}
+        <h2 className="section-title">Mafuta Yetu</h2>
+        {error && <p className="notice">Imeshindwa kupakia bidhaa kwa sasa. Tafadhali jaribu tena baadaye.</p>}
+        {!error && !products && <p className="notice">Inapakia…</p>}
         {products && (
           <div className="product-grid">
             {products.map((p) => (
@@ -75,19 +79,44 @@ export default function StoreHome({ navigate }: { navigate: (path: string) => vo
       </section>
 
       <section className="about-section">
-        <h2 className="section-title">Built around natural goodness</h2>
+        <h2 className="section-title">Imejengwa kwa Ubora wa Asili</h2>
         <p>
-          Nzei is a Tanzanian sunflower cooking oil brand built around natural goodness, healthy cooking, enjoyable
-          taste, and the warmth of family living.
+          Nzei ni chapa ya mafuta ya kupikia ya alizeti kutoka Tanzania, iliyojengwa kwa misingi ya ubora wa asili,
+          upishi wenye afya, ladha ya kufurahisha, na joto la maisha ya familia.
         </p>
       </section>
 
       <footer className="store-footer">
-        <p>Delivery: free, next-day, Dar es Salaam only.</p>
-        <p>Payment: mobile money (M-Pesa, Tigo Pesa, Airtel Money) collected on delivery.</p>
-        <button className="link-button" onClick={() => navigate('/cart')}>
-          View cart
-        </button>
+        <div className="store-footer-grid">
+          <div className="store-footer-col store-footer-brand">
+            <img src="/brand/logo-yellow.png" alt="Nzei" className="store-footer-logo" />
+            <p className="store-footer-tagline">Asili ya Ladha</p>
+            <p>Mafuta safi ya kupikia ya alizeti kutoka Tanzania.</p>
+          </div>
+
+          <div className="store-footer-col">
+            <h3>Huduma kwa Wateja</h3>
+            <p>
+              Piga simu: <a href={SUPPORT_PHONE_HREF}>{SUPPORT_PHONE}</a>
+            </p>
+            <button className="link-button" onClick={() => navigate('/cart')}>
+              Angalia kikapu
+            </button>
+          </div>
+
+          <div className="store-footer-col">
+            <h3>Usafirishaji</h3>
+            <p>Bure, siku inayofuata.</p>
+            <p>Ndani ya Dar es Salaam pekee.</p>
+          </div>
+
+          <div className="store-footer-col">
+            <h3>Malipo</h3>
+            <p>M-Pesa, Tigo Pesa, Airtel Money.</p>
+            <p>Yanafanyika wakati wa kuagiza.</p>
+          </div>
+        </div>
+        <div className="store-footer-bottom">© {new Date().getFullYear()} Nzei. Haki zote zimehifadhiwa.</div>
       </footer>
     </div>
   );

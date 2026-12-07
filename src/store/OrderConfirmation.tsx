@@ -4,13 +4,13 @@ export default function OrderConfirmation({ orderId, navigate }: { orderId: stri
       <div className="cart-page">
         <div className="confirmation">
           <img src="/brand/logo-green.png" alt="Nzei" className="confirmation-logo" />
-          <h1 className="page-title">Order #{orderId} received</h1>
+          <h1 className="page-title">Agizo #{orderId} limepokelewa</h1>
           <p className="notice">
-            Thank you! We'll call or SMS you shortly to confirm your order. Delivery is free and next-day within Dar
-            es Salaam — pay by mobile money (M-Pesa, Tigo Pesa, Airtel Money) when it arrives.
+            Asante! Utapokea ombi la malipo kwenye simu yako ili kukamilisha agizo lako. Baada ya malipo
+            kuthibitishwa, bidhaa zako zitafikishwa bure siku inayofuata, ndani ya Dar es Salaam.
           </p>
           <button className="btn btn-primary" onClick={() => navigate('/')}>
-            Back to shop
+            Rudi dukani
           </button>
         </div>
       </div>

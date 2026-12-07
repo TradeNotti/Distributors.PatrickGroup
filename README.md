@@ -2,12 +2,12 @@
 
 Two things share this deploy:
 
-1. **The Nzei online store** (`/`) — a public storefront for Nzei sunflower
-   cooking oil. Customers browse the catalog, build a cart, and check out
-   with name/phone/delivery address. Delivery is free and next-day, Dar es
-   Salaam only; payment is mobile money (M-Pesa, Tigo Pesa, Airtel Money)
-   collected on delivery — there's no payment gateway wired up yet (see
-   "Payments" below).
+1. **The Nzei online store** (`/`) — a public storefront, **in Swahili**, for
+   Nzei sunflower cooking oil. Customers browse the catalog, build a cart,
+   and check out with name/phone/delivery address/payment network. Delivery
+   is free and next-day, Dar es Salaam only; payment is requested at
+   checkout (not on delivery) via mobile money (M-Pesa, Tigo Pesa, Airtel
+   Money) — there's no payment gateway wired up yet (see "Payments" below).
 2. **Distributor rankings** (`/d/{token}`) — a private companion to the
    [Patrick Group / Nzei internal app](https://github.com/TradeNotti/PatrickGroup).
    Each distributor gets an unguessable link showing only their own delivery
@@ -37,19 +37,24 @@ photo under a different label.
 
 ## Payments
 
-Checkout collects the order (customer, phone, address, cart) and stores it
-with `status = 'pending'` — no money moves yet. The plan is to collect
-payment via **ClickPesa** (mobile money), but that account doesn't exist
-yet. Once it does:
+Checkout asks the customer to pick a mobile money network (M-Pesa, Tigo
+Pesa, Airtel Money) as the last step before placing the order — payment is
+part of checkout, not something deferred to delivery day. The order is
+stored with `status = 'awaiting_payment'` and `payment_provider` set, but
+**no money actually moves yet**: there's no payment gateway wired up, so
+nothing automatically charges the customer's phone. The confirmation page
+is honest about this ("you'll receive a payment request on your phone"),
+not claiming a completed transaction.
+
+The plan is to collect payment via **ClickPesa**, but that account doesn't
+exist yet. Once it does:
 
 1. Get a ClickPesa merchant account + API credentials.
-2. Wire a new `api/payments.ts` (or extend `api/orders.ts`) to create a
-   ClickPesa checkout/collection request after the order is inserted.
+2. Wire a new `api/payments.ts` (or extend `api/orders.ts`) to trigger a
+   real ClickPesa mobile money collection request (to `phone`, for
+   `total_tzs`, via `payment_provider`) right after the order is inserted.
 3. Add a webhook endpoint for ClickPesa's payment callback to flip the
    order's `status` to `paid`.
-
-Until then, orders are a "we'll call you to confirm, pay on delivery"
-flow — functional today, not pretending to be more than it is.
 
 ## How ranking works
 

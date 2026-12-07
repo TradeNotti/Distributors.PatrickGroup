@@ -2,12 +2,15 @@ import { db } from './_lib/db.js';
 import { readJsonBody, sendJson, withErrors } from './_lib/http.js';
 import type { Req, Res } from './_lib/http.js';
 
+const PAYMENT_PROVIDERS = new Set(['mpesa', 'tigopesa', 'airtelmoney']);
+
 type OrderItemInput = { productId?: number; quantity?: number };
 type OrderInput = {
   customerName?: string;
   phone?: string;
   address?: string;
   notes?: string;
+  paymentProvider?: string;
   items?: OrderItemInput[];
 };
 
@@ -19,11 +22,13 @@ async function handler(req: Req, res: Res) {
   const phone = String(body.phone || '').trim();
   const address = String(body.address || '').trim();
   const notes = String(body.notes || '').trim() || null;
+  const paymentProvider = String(body.paymentProvider || '').trim();
   const items = Array.isArray(body.items) ? body.items : [];
 
   if (!customerName) return sendJson(res, 400, { error: 'customerName is required' });
   if (!phone) return sendJson(res, 400, { error: 'phone is required' });
   if (!address) return sendJson(res, 400, { error: 'address is required' });
+  if (!PAYMENT_PROVIDERS.has(paymentProvider)) return sendJson(res, 400, { error: 'invalid paymentProvider' });
   if (items.length === 0) return sendJson(res, 400, { error: 'cart is empty' });
 
   const quantities = new Map<number, number>();
@@ -60,10 +65,10 @@ async function handler(req: Req, res: Res) {
     });
 
     const { rows: orderRows } = await client.query(
-      `insert into store_orders (customer_name, phone, address, notes, total_tzs)
-       values ($1, $2, $3, $4, $5)
+      `insert into store_orders (customer_name, phone, address, notes, total_tzs, payment_provider, status)
+       values ($1, $2, $3, $4, $5, $6, 'awaiting_payment')
        returning id, created_at`,
-      [customerName, phone, address, notes, total],
+      [customerName, phone, address, notes, total, paymentProvider],
     );
     const order = orderRows[0];
 

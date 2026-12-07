@@ -13,11 +13,20 @@ export async function fetchProducts(): Promise<Product[]> {
   return res.json();
 }
 
+export type PaymentProvider = 'mpesa' | 'tigopesa' | 'airtelmoney';
+
+export const PAYMENT_PROVIDER_LABELS: Record<PaymentProvider, string> = {
+  mpesa: 'M-Pesa',
+  tigopesa: 'Tigo Pesa',
+  airtelmoney: 'Airtel Money',
+};
+
 export type PlaceOrderInput = {
   customerName: string;
   phone: string;
   address: string;
   notes: string;
+  paymentProvider: PaymentProvider;
   items: { productId: number; quantity: number }[];
 };
 
