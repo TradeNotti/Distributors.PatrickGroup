@@ -346,22 +346,6 @@ button {
   color: #ffffff;
 }
 
-.hero-logo {
-  width: 120px;
-  margin-top: 36px;
-  display: block;
-  margin-left: auto;
-  margin-right: auto;
-}
-
-.hero-tagline {
-  font-family: var(--font-heading);
-  font-size: 16px;
-  font-style: italic;
-  color: var(--color-golden-harvest);
-  margin: 0 0 18px;
-}
-
 .hero-title {
   max-width: 640px;
   margin: 0 auto 14px;

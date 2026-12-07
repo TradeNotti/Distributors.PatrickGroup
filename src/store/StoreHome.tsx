@@ -53,7 +53,6 @@ export default function StoreHome({ navigate }: { navigate: (path: string) => vo
   return (
     <div className="store-page">
       <section className="hero">
-        <p className="hero-tagline">Asili ya Ladha</p>
         <h1 className="hero-title">Mafuta safi ya alizeti, kutoka Tanzania hadi jikoni kwako.</h1>
         <p className="hero-sub">
           Usafirishaji wa bure, siku inayofuata, ndani ya Dar es Salaam. Malipo yanafanyika papo hapo unapoagiza,
@@ -62,7 +61,6 @@ export default function StoreHome({ navigate }: { navigate: (path: string) => vo
         <button className="btn btn-primary btn-lg" onClick={() => document.getElementById('shop')?.scrollIntoView({ behavior: 'smooth' })}>
           Nunua sasa
         </button>
-        <img src="/brand/logo-green.png" alt="Nzei" className="hero-logo" />
       </section>
 
       <section id="shop" className="product-section">
