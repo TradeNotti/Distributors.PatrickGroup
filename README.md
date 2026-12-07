@@ -1,17 +1,55 @@
-# Distributor Rankings — Patrick Group
+# Nzei — online store + distributor rankings
 
-A public companion site to the [Patrick Group internal app](https://github.com/TradeNotti/PatrickGroup).
-Each distributor gets a private, unguessable link (`/d/{token}`) showing
-only their own stats: total delivery count, rank out of all distributors,
-and how far behind (or ahead) they are of the distributor ranked just
-above them. There is no login, no public leaderboard, and no page that
-lists distributor names or tokens — a link only works for the one
-distributor it was generated for.
+Two things share this deploy:
 
-This site reads from the **same Postgres database** as the internal app
-(`distributors` and `deliveries` tables) — it doesn't duplicate any data
-and doesn't write deliveries. The only thing it adds is one column:
-`distributors.access_token`.
+1. **The Nzei online store** (`/`) — a public storefront for Nzei sunflower
+   cooking oil. Customers browse the catalog, build a cart, and check out
+   with name/phone/delivery address. Delivery is free and next-day, Dar es
+   Salaam only; payment is mobile money (M-Pesa, Tigo Pesa, Airtel Money)
+   collected on delivery — there's no payment gateway wired up yet (see
+   "Payments" below).
+2. **Distributor rankings** (`/d/{token}`) — a private companion to the
+   [Patrick Group / Nzei internal app](https://github.com/TradeNotti/PatrickGroup).
+   Each distributor gets an unguessable link showing only their own delivery
+   count, rank, and gap to the distributor ranked above them. No login, no
+   public leaderboard, no page that lists distributor names or tokens.
+
+Both share the **same Postgres database** as the internal app. The store's
+tables (`store_products`, `store_orders`, `store_order_items`) are separate
+from the internal `distributors`/`deliveries`/`sales_orders` tables — nothing
+here writes to those, and the internal app's own tables aren't touched by
+the store.
+
+## Store catalog
+
+Real catalog, not fabricated — currently two sizes:
+
+| Size | Price      |
+| ---- | ---------- |
+| 3L   | TZS 21,000 |
+| 5L   | TZS 32,000 |
+
+Prices and sizes live in `scripts/migrate.mjs` (`STORE_PRODUCTS`) and are
+upserted into `store_products` on every deploy — change a price there and
+redeploy, no manual DB edit needed. There's no product photo for the 3L can
+yet, so its card shows a plain placeholder rather than reusing the 5L
+photo under a different label.
+
+## Payments
+
+Checkout collects the order (customer, phone, address, cart) and stores it
+with `status = 'pending'` — no money moves yet. The plan is to collect
+payment via **ClickPesa** (mobile money), but that account doesn't exist
+yet. Once it does:
+
+1. Get a ClickPesa merchant account + API credentials.
+2. Wire a new `api/payments.ts` (or extend `api/orders.ts`) to create a
+   ClickPesa checkout/collection request after the order is inserted.
+3. Add a webhook endpoint for ClickPesa's payment callback to flip the
+   order's `status` to `paid`.
+
+Until then, orders are a "we'll call you to confirm, pay on delivery"
+flow — functional today, not pretending to be more than it is.
 
 ## How ranking works
 
@@ -30,12 +68,12 @@ only the numeric gap.
 
 1. Copy `.env.example` to `.env.local` and set `DATABASE_URL` to the same
    database the internal app uses. A read-only role is enough to *serve*
-   pages, but the migration step below needs a role that can run
-   `ALTER TABLE` and `UPDATE` (to add and backfill `access_token`).
+   pages, but the migration step below needs a role that can run DDL
+   (`CREATE TABLE`/`ALTER TABLE`/`UPDATE`).
 2. `npm install`
-3. `npm run migrate` — adds the `access_token` column if missing and
-   generates a random token for any distributor that doesn't have one yet.
-   Safe to re-run any time.
+3. `npm run migrate` — creates the store tables, seeds/updates the product
+   catalog, and backfills distributor `access_token`s. Safe to re-run any
+   time.
 4. `npm run dev` — runs the Vite dev server and the local API server
    together (proxied under `/api`).
 
@@ -47,7 +85,7 @@ npm run build
 
 ## Deploy on Vercel
 
-This is a Vite app with one Vercel serverless function under `api/` —
+This is a Vite app with a few Vercel serverless functions under `api/` —
 Vercel auto-detects both.
 
 1. On [vercel.com](https://vercel.com), **Add New… → Project**.
@@ -55,13 +93,11 @@ Vercel auto-detects both.
 3. In **Environment Variables**, set `DATABASE_URL` (same database as the
    internal app).
 4. Deploy. The `vercel-build` script runs the migration automatically
-   before every build, so the `access_token` column and any newly-added
-   distributors get tokens without any manual DB step.
+   before every build.
 
-## Getting each distributor their link
+## Getting each distributor their ranking link
 
 This repo does not (and cannot) show you the tokens — that's the point.
-After running the migration, tokens live only in the `distributors` table.
 To hand a distributor their link:
 
 ```sh
@@ -69,30 +105,28 @@ psql "$DATABASE_URL" -c "select name, '/d/' || access_token as link from distrib
 ```
 
 Then share `https://<your-vercel-domain>/d/<token>` with that distributor
-directly (SMS, WhatsApp, etc.).
-
-**Recommended next step:** add a "Copy ranking link" action to the
-Distributor detail view in the internal app
-(`src/components/modules/DistributionModule.tsx`, `DistributorDetail`),
-next to each distributor's existing detail screen. It would need
-`api/distributors.ts` in the internal app to also select `access_token`
-(it currently doesn't) so the button can build
-`https://<rankings-domain>/d/{access_token}` and copy it to the clipboard.
-That's a small addition, but it wasn't made here since it's a change to a
-different repository.
+directly (SMS, WhatsApp, etc.). The internal app also has a "Copy ranking
+link" button on each distributor's detail screen for this.
 
 ## Structure
 
-- `scripts/schema.sql` / `scripts/migrate.mjs` — idempotent schema
-  (mirrors the internal app's `distributors`/`deliveries` tables so this
-  is safe even against a fresh database) plus the `access_token`
-  column/backfill, wired into `vercel-build`
-- `api/distributor.ts` — the one route: looks up a distributor by token,
-  computes rank/total/gap-to-above in a single query, returns only that
+- `scripts/schema.sql` / `scripts/migrate.mjs` — idempotent schema (store
+  tables + the distributor `access_token` column/backfill) plus the real
+  product catalog seed, wired into `vercel-build`
+- `api/products.ts` — lists the store catalog
+- `api/orders.ts` — creates an order; always recomputes prices/totals from
+  `store_products` server-side, never trusts a client-submitted price
+- `api/distributor.ts` — looks up a distributor by token, computes
+  rank/total/gap-to-above in a single query, returns only that
   distributor's own data
 - `api/_lib/` — shared DB pool and HTTP helpers
 - `scripts/dev-server.mts` — mounts `api/*.ts` on a plain Node server for
   local dev (Vite proxies `/api` to it)
-- `src/App.tsx` — parses `/d/{token}` from the URL client-side and renders
-  the distributor's card, a generic "private page" notice for any other
-  path, or a not-found message for a bad/missing token
+- `src/App.tsx` — a small client-side router: `/d/{token}` → ranking page,
+  everything else → the store (`/`, `/cart`, `/checkout`, `/order/{id}`)
+- `src/store/` — storefront pages (home/catalog, cart, checkout, order
+  confirmation)
+- `src/cart/CartContext.tsx` — client-side cart state, persisted to
+  `localStorage`
+- `public/brand/` — Nzei brand assets (logo, product photo, favicon)
+  cropped from the brand guidelines deck

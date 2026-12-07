@@ -1,34 +1,49 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { fetchDistributorStats } from './lib/api';
 import type { DistributorStats } from './lib/api';
+import { CartProvider, useCart } from './cart/CartContext';
+import StoreHome from './store/StoreHome';
+import Cart from './store/Cart';
+import Checkout from './store/Checkout';
+import OrderConfirmation from './store/OrderConfirmation';
 
-function useTokenFromPath(): string | null {
-  const match = window.location.pathname.match(/^\/d\/([^/]+)\/?$/);
-  return match ? decodeURIComponent(match[1]) : null;
-}
+function useRouter(): [string, (path: string) => void] {
+  const [path, setPath] = useState(() => window.location.pathname);
 
-function PublicHome() {
-  return (
-    <div className="page">
-      <div className="card">
-        <div className="brand">Patrick Group</div>
-        <p className="notice">
-          This page is private. If you're a <strong>Patrick Group</strong> distributor, use the
-          personal link you were given to view your delivery ranking.
-        </p>
-      </div>
-    </div>
-  );
+  useEffect(() => {
+    const onPopState = () => setPath(window.location.pathname);
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  const navigate = useCallback((next: string) => {
+    window.history.pushState(null, '', next);
+    setPath(next);
+    window.scrollTo(0, 0);
+  }, []);
+
+  return [path, navigate];
 }
 
 function NotFoundCard() {
   return (
     <div className="page">
       <div className="card">
-        <div className="brand">Patrick Group</div>
+        <div className="brand">Nzei</div>
+        <p className="notice">This page doesn't exist.</p>
+      </div>
+    </div>
+  );
+}
+
+function InvalidLinkCard() {
+  return (
+    <div className="page">
+      <div className="card">
+        <div className="brand">Nzei</div>
         <p className="notice">
-          This link isn't valid. Check that you copied the full URL, or ask Patrick Group for
-          your link again.
+          This link isn't valid. Check that you copied the full URL, or ask Nzei for your link
+          again.
         </p>
       </div>
     </div>
@@ -39,7 +54,7 @@ function ErrorCard() {
   return (
     <div className="page">
       <div className="card">
-        <div className="brand">Patrick Group</div>
+        <div className="brand">Nzei</div>
         <p className="notice">Something went wrong loading your stats. Please try again shortly.</p>
       </div>
     </div>
@@ -74,14 +89,14 @@ function DistributorPage({ token }: { token: string }) {
   }, [token]);
 
   if (state.status === 'loading') return null;
-  if (state.status === 'not-found') return <NotFoundCard />;
+  if (state.status === 'not-found') return <InvalidLinkCard />;
   if (state.status === 'error') return <ErrorCard />;
 
   const { stats } = state;
   return (
     <div className="page">
       <div className="card">
-        <div className="brand">Patrick Group</div>
+        <div className="brand">Nzei</div>
         <h1 className="dist-name">{stats.name}</h1>
         <p className="dist-sub">Distributor ranking</p>
 
@@ -104,8 +119,52 @@ function DistributorPage({ token }: { token: string }) {
   );
 }
 
+function StoreHeader({ navigate }: { navigate: (path: string) => void }) {
+  const { itemCount } = useCart();
+  return (
+    <header className="store-header">
+      <button className="store-header-logo" onClick={() => navigate('/')}>
+        <img src="/brand/logo-green.png" alt="Nzei" />
+      </button>
+      <button className="store-header-cart" onClick={() => navigate('/cart')}>
+        Cart{itemCount > 0 ? ` (${itemCount})` : ''}
+      </button>
+    </header>
+  );
+}
+
+function StoreRoutes({ path, navigate }: { path: string; navigate: (path: string) => void }) {
+  const orderMatch = path.match(/^\/order\/([^/]+)\/?$/);
+
+  return (
+    <>
+      <StoreHeader navigate={navigate} />
+      {path === '/cart' ? (
+        <Cart navigate={navigate} />
+      ) : path === '/checkout' ? (
+        <Checkout navigate={navigate} />
+      ) : orderMatch ? (
+        <OrderConfirmation orderId={decodeURIComponent(orderMatch[1])} navigate={navigate} />
+      ) : path === '/' ? (
+        <StoreHome navigate={navigate} />
+      ) : (
+        <NotFoundCard />
+      )}
+    </>
+  );
+}
+
 export default function App() {
-  const token = useTokenFromPath();
-  if (!token) return <PublicHome />;
-  return <DistributorPage token={token} />;
+  const [path, navigate] = useRouter();
+  const distributorMatch = path.match(/^\/d\/([^/]+)\/?$/);
+
+  if (distributorMatch) {
+    return <DistributorPage token={decodeURIComponent(distributorMatch[1])} />;
+  }
+
+  return (
+    <CartProvider>
+      <StoreRoutes path={path} navigate={navigate} />
+    </CartProvider>
+  );
 }

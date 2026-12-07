@@ -9,6 +9,13 @@ export function sendJson(res: Res, status: number, data: unknown) {
   res.end(JSON.stringify(data));
 }
 
+export async function readJsonBody<T = Record<string, unknown>>(req: Req): Promise<T> {
+  const chunks: Buffer[] = [];
+  for await (const chunk of req) chunks.push(chunk as Buffer);
+  const raw = Buffer.concat(chunks).toString('utf8');
+  return raw ? (JSON.parse(raw) as T) : ({} as T);
+}
+
 /** Wraps a handler so any thrown/rejected error becomes a JSON {error}
  *  response instead of Vercel's generic HTML error page — keeps failures
  *  (bad env vars, a DB that's unreachable, etc.) visible and debuggable

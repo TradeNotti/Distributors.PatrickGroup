@@ -34,6 +34,36 @@ async function backfillAccessTokens(pool) {
   return count;
 }
 
+// Real catalog as of Dec 2026 — the only two sizes Nzei currently sells.
+// Update this list (and re-run the migration) when prices or sizes change;
+// never invent a size or price that isn't confirmed.
+// The 5L jerry can photo is real brand photography; there's no 3L product
+// photo yet, so that row gets no image rather than reusing a label that
+// visibly reads "5L" — the frontend shows a clear placeholder instead.
+const STORE_PRODUCTS = [
+  { slug: 'nzei-sunflower-oil-3l', name: 'Nzei Sunflower Oil', size_liters: 3, price_tzs: 21000, image_path: null, sort_order: 1 },
+  { slug: 'nzei-sunflower-oil-5l', name: 'Nzei Sunflower Oil', size_liters: 5, price_tzs: 32000, image_path: '/brand/product-5l.jpg', sort_order: 2 },
+];
+
+async function seedStoreProducts(pool) {
+  let count = 0;
+  for (const p of STORE_PRODUCTS) {
+    const { rowCount } = await pool.query(
+      `insert into store_products (slug, name, size_liters, price_tzs, image_path, sort_order)
+       values ($1, $2, $3, $4, $5, $6)
+       on conflict (slug) do update set
+         name = excluded.name,
+         size_liters = excluded.size_liters,
+         price_tzs = excluded.price_tzs,
+         image_path = excluded.image_path,
+         sort_order = excluded.sort_order`,
+      [p.slug, p.name, p.size_liters, p.price_tzs, p.image_path, p.sort_order],
+    );
+    count += rowCount;
+  }
+  return count;
+}
+
 async function main() {
   if (!process.env.DATABASE_URL && existsSync('.env.local')) {
     const { config } = await import('dotenv');
@@ -55,6 +85,8 @@ async function main() {
     console.log('Schema migration applied successfully.');
     const backfilled = await backfillAccessTokens(pool);
     console.log(backfilled > 0 ? `Generated access tokens for ${backfilled} distributor(s).` : 'All distributors already have access tokens.');
+    const seeded = await seedStoreProducts(pool);
+    console.log(`Upserted ${seeded} store product(s).`);
   } finally {
     await pool.end();
   }
