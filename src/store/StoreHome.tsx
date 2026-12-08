@@ -115,8 +115,11 @@ export default function StoreHome({ navigate }: { navigate: (path: string) => vo
 
           <div className="store-footer-col">
             <h3>Get in Touch</h3>
+            <p>Call us:</p>
             <p>
-              Call us: <a href={SUPPORT_PHONE_HREF}>{SUPPORT_PHONE}</a>
+              <a href={SUPPORT_PHONE_HREF} className="store-footer-phone">
+                {SUPPORT_PHONE}
+              </a>
             </p>
             <button className="link-button" onClick={() => navigate('/cart')}>
               View your cart
