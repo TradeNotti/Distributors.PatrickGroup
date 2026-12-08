@@ -51,9 +51,9 @@ export default function StoreHome({ navigate }: { navigate: (path: string) => vo
       <section className="hero">
         <h1 className="hero-title">Pure sunflower oil, made for better cooking.</h1>
         <p className="hero-sub">
-          From frying to sautéing, Nzei brings out the best in every dish. Order online and we'll have it at your
-          door free of charge, the very next day, anywhere in Dar es Salaam. Pay cash on delivery or by bank
-          transfer — whatever works for you.
+          From frying to sautéing, Nzei brings out the best in every dish — order online and we'll deliver it
+          free, the very next day, anywhere in Dar es Salaam. Pay cash on delivery or by bank transfer, whichever
+          suits you.
         </p>
         <button className="btn btn-primary btn-lg" onClick={() => document.getElementById('shop')?.scrollIntoView({ behavior: 'smooth' })}>
           Shop Now
