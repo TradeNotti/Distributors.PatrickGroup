@@ -39,7 +39,7 @@ function ProductCard({
           </div>
           {hasCarton && (
             <div className="product-card-carton">
-              Also sold by the carton: {product.pieces_per_carton} for {formatTzs(product.carton_price_tzs as number)}
+              Carton of {product.pieces_per_carton}: {formatTzs(product.carton_price_tzs as number)}
             </div>
           )}
         </div>
