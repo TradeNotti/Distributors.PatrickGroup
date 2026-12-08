@@ -25,6 +25,15 @@
 
 * {
   box-sizing: border-box;
+  /* Browsers default to a blue tap/focus highlight — replace it with the
+     brand's own accent so nothing outside the Nzei palette ever flashes
+     on tap or keyboard focus. */
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-golden-harvest);
+  outline-offset: 2px;
 }
 
 html,
