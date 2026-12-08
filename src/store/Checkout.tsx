@@ -1,9 +1,24 @@
 import { useState } from 'react';
 import { useCart } from '../cart/CartContext';
-import { formatTzs, placeOrder, PAYMENT_PROVIDER_LABELS } from '../lib/store-api';
-import type { PaymentProvider } from '../lib/store-api';
+import { BANK_DETAILS, formatTzs, placeOrder, PAYMENT_METHOD_LABELS } from '../lib/store-api';
+import type { PaymentMethod } from '../lib/store-api';
 
-const PROVIDERS: PaymentProvider[] = ['mpesa', 'tigopesa', 'airtelmoney'];
+const METHODS: PaymentMethod[] = ['cash', 'bank_transfer'];
+
+type LocationState =
+  | { status: 'idle' }
+  | { status: 'locating' }
+  | { status: 'ready'; latitude: number; longitude: number; label: string }
+  | { status: 'error'; message: string };
+
+async function reverseGeocode(latitude: number, longitude: number): Promise<string> {
+  const res = await fetch(
+    `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latitude}&lon=${longitude}`,
+  );
+  if (!res.ok) throw new Error('reverse geocode failed');
+  const data = await res.json();
+  return data.display_name || `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`;
+}
 
 export default function Checkout({ navigate }: { navigate: (path: string) => void }) {
   const { lines, totalTzs, clear } = useCart();
@@ -11,14 +26,35 @@ export default function Checkout({ navigate }: { navigate: (path: string) => voi
   const [phone, setPhone] = useState('');
   const [address, setAddress] = useState('');
   const [notes, setNotes] = useState('');
-  const [paymentProvider, setPaymentProvider] = useState<PaymentProvider | null>(null);
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod | null>(null);
+  const [location, setLocation] = useState<LocationState>({ status: 'idle' });
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const canSubmit = customerName.trim() && phone.trim() && address.trim() && paymentProvider && lines.length > 0 && !submitting;
+  const canSubmit = customerName.trim() && phone.trim() && address.trim() && paymentMethod && lines.length > 0 && !submitting;
+
+  function handleConfirmLocation() {
+    if (!navigator.geolocation) {
+      setLocation({ status: 'error', message: 'Location is not supported on this device.' });
+      return;
+    }
+    setLocation({ status: 'locating' });
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        const { latitude, longitude } = position.coords;
+        try {
+          const label = await reverseGeocode(latitude, longitude);
+          setLocation({ status: 'ready', latitude, longitude, label });
+        } catch {
+          setLocation({ status: 'ready', latitude, longitude, label: `${latitude.toFixed(5)}, ${longitude.toFixed(5)}` });
+        }
+      },
+      () => setLocation({ status: 'error', message: 'Could not get your location. You can still place the order with your address above.' }),
+    );
+  }
 
   async function handleSubmit() {
-    if (!canSubmit || !paymentProvider) return;
+    if (!canSubmit || !paymentMethod) return;
     setSubmitting(true);
     setError(null);
     try {
@@ -27,13 +63,16 @@ export default function Checkout({ navigate }: { navigate: (path: string) => voi
         phone: phone.trim(),
         address: address.trim(),
         notes: notes.trim(),
-        paymentProvider,
-        items: lines.map((l) => ({ productId: l.product.id, quantity: l.quantity })),
+        paymentMethod,
+        latitude: location.status === 'ready' ? location.latitude : null,
+        longitude: location.status === 'ready' ? location.longitude : null,
+        locationLabel: location.status === 'ready' ? location.label : null,
+        items: lines.map((l) => ({ productId: l.product.id, quantity: l.quantity, unitType: l.unitType })),
       });
       clear();
-      navigate(`/order/${result.id}`);
+      navigate(`/order/${result.accessToken}`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Hitilafu imetokea wakati wa kuweka agizo lako.');
+      setError(err instanceof Error ? err.message : 'Something went wrong while placing your order.');
     } finally {
       setSubmitting(false);
     }
@@ -43,9 +82,9 @@ export default function Checkout({ navigate }: { navigate: (path: string) => voi
     return (
       <div className="store-page">
         <div className="cart-page">
-          <p className="notice">Kikapu chako ni tupu.</p>
+          <p className="notice">Your cart is empty.</p>
           <button className="btn btn-primary" onClick={() => navigate('/')}>
-            Nunua sasa
+            Shop Now
           </button>
         </div>
       </div>
@@ -56,57 +95,88 @@ export default function Checkout({ navigate }: { navigate: (path: string) => voi
     <div className="store-page">
       <div className="cart-page">
         <button className="back-link" onClick={() => navigate('/cart')}>
-          ← Rudi kwenye kikapu
+          ← Back to cart
         </button>
-        <h1 className="page-title">Malipo</h1>
-        <p className="notice">
-          Usafirishaji ni wa bure, siku inayofuata, ndani ya Dar es Salaam pekee. Malipo yanafanyika sasa hivi kwa
-          njia ya pesa za simu ili kukamilisha agizo lako.
-        </p>
+        <h1 className="page-title">Checkout</h1>
+        <p className="notice">Free, next-day delivery within Dar es Salaam only.</p>
 
         <div className="field">
-          <label>Jina kamili</label>
-          <input className="input" value={customerName} onChange={(e) => setCustomerName(e.target.value)} placeholder="Jina lako" />
+          <label>Full name</label>
+          <input className="input" value={customerName} onChange={(e) => setCustomerName(e.target.value)} placeholder="Your name" />
         </div>
         <div className="field">
-          <label>Namba ya simu</label>
-          <input className="input" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="mfano: 0712 345 678" />
+          <label>Phone number</label>
+          <input className="input" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="e.g. 0712 345 678" />
         </div>
         <div className="field">
-          <label>Anwani ya utoaji (Dar es Salaam)</label>
-          <input className="input" value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Mtaa, kata/eneo" />
+          <label>Delivery address (Dar es Salaam)</label>
+          <input className="input" value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Street, ward/area" />
         </div>
         <div className="field">
-          <label>Maelezo ya ziada (hiari)</label>
-          <input className="input" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Alama, muda unaopendelea, n.k." />
+          <label>Additional notes (optional)</label>
+          <input className="input" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Landmark, preferred time, etc." />
         </div>
 
         <div className="field">
-          <label>Njia ya malipo</label>
+          <label>Delivery location</label>
+          {location.status === 'ready' ? (
+            <div className="location-confirmed">
+              <span>📍 {location.label}</span>
+              <button className="link-button" onClick={handleConfirmLocation}>
+                Update
+              </button>
+            </div>
+          ) : (
+            <button type="button" className="btn btn-secondary" onClick={handleConfirmLocation} disabled={location.status === 'locating'}>
+              {location.status === 'locating' ? 'Locating…' : 'Confirm My Location'}
+            </button>
+          )}
+          {location.status === 'error' && <p className="field-hint">{location.message}</p>}
+        </div>
+
+        <div className="field">
+          <label>Payment method</label>
           <div className="payment-options">
-            {PROVIDERS.map((p) => (
+            {METHODS.map((m) => (
               <button
-                key={p}
+                key={m}
                 type="button"
-                className={`payment-option${paymentProvider === p ? ' payment-option-selected' : ''}`}
-                onClick={() => setPaymentProvider(p)}
+                className={`payment-option${paymentMethod === m ? ' payment-option-selected' : ''}`}
+                onClick={() => setPaymentMethod(m)}
               >
-                {PAYMENT_PROVIDER_LABELS[p]}
+                {PAYMENT_METHOD_LABELS[m]}
               </button>
             ))}
           </div>
-          <p className="field-hint">Utapokea ombi la kulipa kwenye simu yako namba iliyo hapo juu baada ya kuagiza.</p>
+          {paymentMethod === 'cash' && <p className="field-hint">Pay the rider in cash when your order arrives.</p>}
+          {paymentMethod === 'bank_transfer' && (
+            <div className="bank-details-box">
+              <div className="bank-details-row">
+                <span>Account name</span>
+                <span>{BANK_DETAILS.accountName}</span>
+              </div>
+              <div className="bank-details-row">
+                <span>Bank</span>
+                <span>{BANK_DETAILS.bankName}</span>
+              </div>
+              <div className="bank-details-row">
+                <span>Account number</span>
+                <span>{BANK_DETAILS.accountNumber}</span>
+              </div>
+              <p className="field-hint">Please transfer the total below and keep your receipt for delivery.</p>
+            </div>
+          )}
         </div>
 
         <div className="cart-total-row">
-          <span>Jumla</span>
+          <span>Total</span>
           <span>{formatTzs(totalTzs)}</span>
         </div>
 
         {error && <p className="notice notice-error">{error}</p>}
 
         <button className="btn btn-primary btn-lg" disabled={!canSubmit} onClick={handleSubmit}>
-          {submitting ? 'Inatuma agizo…' : 'Thibitisha na Lipa'}
+          {submitting ? 'Placing order…' : 'Place Order'}
         </button>
       </div>
     </div>

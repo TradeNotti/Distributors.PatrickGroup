@@ -1,14 +1,14 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
-import type { Product } from '../lib/store-api';
+import type { Product, UnitType } from '../lib/store-api';
 
-export type CartLine = { product: Product; quantity: number };
+export type CartLine = { product: Product; unitType: UnitType; quantity: number };
 
 type CartContextValue = {
   lines: CartLine[];
-  addItem: (product: Product, quantity?: number) => void;
-  setQuantity: (productId: number, quantity: number) => void;
-  removeItem: (productId: number) => void;
+  addItem: (product: Product, unitType: UnitType, quantity?: number) => void;
+  setQuantity: (productId: number, unitType: UnitType, quantity: number) => void;
+  removeItem: (productId: number, unitType: UnitType) => void;
   clear: () => void;
   totalTzs: number;
   itemCount: number;
@@ -16,7 +16,7 @@ type CartContextValue = {
 
 const CartContext = createContext<CartContextValue | null>(null);
 
-const STORAGE_KEY = 'nzei-cart-v1';
+const STORAGE_KEY = 'nzei-cart-v2';
 
 function loadStoredLines(): CartLine[] {
   try {
@@ -30,6 +30,10 @@ function loadStoredLines(): CartLine[] {
   }
 }
 
+function unitPrice(product: Product, unitType: UnitType): number {
+  return unitType === 'carton' ? (product.carton_price_tzs ?? product.price_tzs) : product.price_tzs;
+}
+
 export function CartProvider({ children }: { children: ReactNode }) {
   const [lines, setLines] = useState<CartLine[]>(() => loadStoredLines());
 
@@ -41,31 +45,35 @@ export function CartProvider({ children }: { children: ReactNode }) {
     }
   }, [lines]);
 
-  function addItem(product: Product, quantity = 1) {
+  function addItem(product: Product, unitType: UnitType, quantity = 1) {
     setLines((prev) => {
-      const existing = prev.find((l) => l.product.id === product.id);
+      const existing = prev.find((l) => l.product.id === product.id && l.unitType === unitType);
       if (existing) {
-        return prev.map((l) => (l.product.id === product.id ? { ...l, quantity: l.quantity + quantity } : l));
+        return prev.map((l) =>
+          l.product.id === product.id && l.unitType === unitType ? { ...l, quantity: l.quantity + quantity } : l,
+        );
       }
-      return [...prev, { product, quantity }];
+      return [...prev, { product, unitType, quantity }];
     });
   }
 
-  function setQuantity(productId: number, quantity: number) {
+  function setQuantity(productId: number, unitType: UnitType, quantity: number) {
     setLines((prev) =>
-      quantity <= 0 ? prev.filter((l) => l.product.id !== productId) : prev.map((l) => (l.product.id === productId ? { ...l, quantity } : l)),
+      quantity <= 0
+        ? prev.filter((l) => !(l.product.id === productId && l.unitType === unitType))
+        : prev.map((l) => (l.product.id === productId && l.unitType === unitType ? { ...l, quantity } : l)),
     );
   }
 
-  function removeItem(productId: number) {
-    setLines((prev) => prev.filter((l) => l.product.id !== productId));
+  function removeItem(productId: number, unitType: UnitType) {
+    setLines((prev) => prev.filter((l) => !(l.product.id === productId && l.unitType === unitType)));
   }
 
   function clear() {
     setLines([]);
   }
 
-  const totalTzs = useMemo(() => lines.reduce((sum, l) => sum + l.product.price_tzs * l.quantity, 0), [lines]);
+  const totalTzs = useMemo(() => lines.reduce((sum, l) => sum + unitPrice(l.product, l.unitType) * l.quantity, 0), [lines]);
   const itemCount = useMemo(() => lines.reduce((sum, l) => sum + l.quantity, 0), [lines]);
 
   return (

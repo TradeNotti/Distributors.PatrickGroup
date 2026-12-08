@@ -8,47 +8,52 @@ export default function Cart({ navigate }: { navigate: (path: string) => void })
     <div className="store-page">
       <div className="cart-page">
         <button className="back-link" onClick={() => navigate('/')}>
-          ← Endelea kununua
+          ← Continue shopping
         </button>
-        <h1 className="page-title">Kikapu chako</h1>
+        <h1 className="page-title">Your Cart</h1>
 
         {lines.length === 0 ? (
-          <p className="notice">Kikapu chako ni tupu.</p>
+          <p className="notice">Your cart is empty.</p>
         ) : (
           <>
             <div className="cart-lines">
-              {lines.map((line) => (
-                <div key={line.product.id} className="cart-line">
-                  <div className="cart-line-info">
-                    <div className="cart-line-name">{line.product.name}</div>
-                    <div className="cart-line-size">
-                      Galoni ya lita {line.product.size_liters} · {formatTzs(line.product.price_tzs)} kwa moja
+              {lines.map((line) => {
+                const unitPrice = line.unitType === 'carton' ? (line.product.carton_price_tzs as number) : line.product.price_tzs;
+                const minQuantity = line.unitType === 'carton' ? 1 : line.product.pieces_per_carton;
+                return (
+                  <div key={`${line.product.id}:${line.unitType}`} className="cart-line">
+                    <div className="cart-line-info">
+                      <div className="cart-line-name">{line.product.name}</div>
+                      <div className="cart-line-size">
+                        {line.product.size_liters}L · {line.unitType === 'carton' ? `Carton of ${line.product.pieces_per_carton}` : 'Piece'} ·{' '}
+                        {formatTzs(unitPrice)} each
+                      </div>
                     </div>
+                    <div className="cart-line-controls">
+                      <input
+                        type="number"
+                        min={minQuantity}
+                        className="qty-input"
+                        value={line.quantity}
+                        onChange={(e) => setQuantity(line.product.id, line.unitType, Math.max(minQuantity, Number(e.target.value) || minQuantity))}
+                      />
+                      <button className="link-button" onClick={() => removeItem(line.product.id, line.unitType)}>
+                        Remove
+                      </button>
+                    </div>
+                    <div className="cart-line-subtotal">{formatTzs(unitPrice * line.quantity)}</div>
                   </div>
-                  <div className="cart-line-controls">
-                    <input
-                      type="number"
-                      min={1}
-                      className="qty-input"
-                      value={line.quantity}
-                      onChange={(e) => setQuantity(line.product.id, Math.max(1, Number(e.target.value) || 1))}
-                    />
-                    <button className="link-button" onClick={() => removeItem(line.product.id)}>
-                      Ondoa
-                    </button>
-                  </div>
-                  <div className="cart-line-subtotal">{formatTzs(line.product.price_tzs * line.quantity)}</div>
-                </div>
-              ))}
+                );
+              })}
             </div>
 
             <div className="cart-total-row">
-              <span>Jumla</span>
+              <span>Total</span>
               <span>{formatTzs(totalTzs)}</span>
             </div>
-            <p className="notice">Usafirishaji ni wa bure ndani ya Dar es Salaam. Malipo yanafanyika sasa kwa njia ya pesa za simu.</p>
+            <p className="notice">Free delivery within Dar es Salaam. Pay cash on delivery or by bank transfer.</p>
             <button className="btn btn-primary btn-lg" onClick={() => navigate('/checkout')}>
-              Nenda kwenye Malipo
+              Proceed to Checkout
             </button>
           </>
         )}

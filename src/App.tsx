@@ -3,6 +3,7 @@ import { fetchDistributorStats } from './lib/api';
 import type { DistributorStats } from './lib/api';
 import { CartProvider, useCart } from './cart/CartContext';
 import StoreHome from './store/StoreHome';
+import ProductDetail from './store/ProductDetail';
 import Cart from './store/Cart';
 import Checkout from './store/Checkout';
 import OrderConfirmation from './store/OrderConfirmation';
@@ -30,7 +31,7 @@ function NotFoundCard() {
     <div className="page">
       <div className="card">
         <div className="brand">Nzei</div>
-        <p className="notice">Ukurasa huu haupo.</p>
+        <p className="notice">This page doesn't exist.</p>
       </div>
     </div>
   );
@@ -42,8 +43,7 @@ function InvalidLinkCard() {
       <div className="card">
         <div className="brand">Nzei</div>
         <p className="notice">
-          Kiungo hiki si sahihi. Hakikisha umenakili URL nzima, au muulize Nzei akupe kiungo chako
-          tena.
+          This link isn't valid. Make sure you copied the full URL, or ask Nzei to send you your link again.
         </p>
       </div>
     </div>
@@ -55,16 +55,16 @@ function ErrorCard() {
     <div className="page">
       <div className="card">
         <div className="brand">Nzei</div>
-        <p className="notice">Hitilafu imetokea wakati wa kupakia takwimu zako. Tafadhali jaribu tena baadaye.</p>
+        <p className="notice">Something went wrong while loading your stats. Please try again later.</p>
       </div>
     </div>
   );
 }
 
 function gapMessage(stats: DistributorStats): string {
-  if (stats.gapAbove === null) return 'Kwa sasa upo nafasi ya #1 — hakuna aliye juu yako.';
-  if (stats.gapAbove === 0) return 'Uko sawa na msambazaji aliye juu yako moja kwa moja.';
-  return `Uko nyuma kwa usafirishaji ${stats.gapAbove} wa msambazaji aliye juu yako.`;
+  if (stats.gapAbove === null) return "You're currently ranked #1 — no one is ahead of you.";
+  if (stats.gapAbove === 0) return "You're tied with the distributor right above you.";
+  return `You're behind by ${stats.gapAbove} ${stats.gapAbove === 1 ? 'delivery' : 'deliveries'} from the distributor above you.`;
 }
 
 function DistributorPage({ token }: { token: string }) {
@@ -97,14 +97,14 @@ function DistributorPage({ token }: { token: string }) {
       <div className="card">
         <div className="brand">Nzei</div>
         <h1 className="dist-name">{stats.name}</h1>
-        <p className="dist-sub">Nafasi ya msambazaji</p>
+        <p className="dist-sub">Distributor Ranking</p>
 
         <div className="stat-count">{stats.deliveryCount}</div>
-        <div className="stat-count-label">usafirishaji uliorekodiwa</div>
+        <div className="stat-count-label">deliveries recorded</div>
 
         <div className="rank-row">
           <span className="rank-value">
-            #{stats.rank} <span className="rank-total">kati ya {stats.total}</span>
+            #{stats.rank} <span className="rank-total">of {stats.total}</span>
           </span>
         </div>
 
@@ -127,7 +127,7 @@ function StoreHeader({ navigate }: { navigate: (path: string) => void }) {
         <span className="store-header-tagline">Asili ya Ladha</span>
       </button>
       <button className="store-header-cart" onClick={() => navigate('/cart')}>
-        Kikapu{itemCount > 0 ? ` (${itemCount})` : ''}
+        Cart{itemCount > 0 ? ` (${itemCount})` : ''}
       </button>
     </header>
   );
@@ -135,6 +135,7 @@ function StoreHeader({ navigate }: { navigate: (path: string) => void }) {
 
 function StoreRoutes({ path, navigate }: { path: string; navigate: (path: string) => void }) {
   const orderMatch = path.match(/^\/order\/([^/]+)\/?$/);
+  const productMatch = path.match(/^\/product\/([^/]+)\/?$/);
 
   return (
     <>
@@ -144,7 +145,9 @@ function StoreRoutes({ path, navigate }: { path: string; navigate: (path: string
       ) : path === '/checkout' ? (
         <Checkout navigate={navigate} />
       ) : orderMatch ? (
-        <OrderConfirmation orderId={decodeURIComponent(orderMatch[1])} navigate={navigate} />
+        <OrderConfirmation token={decodeURIComponent(orderMatch[1])} navigate={navigate} />
+      ) : productMatch ? (
+        <ProductDetail slug={decodeURIComponent(productMatch[1])} navigate={navigate} />
       ) : path === '/' ? (
         <StoreHome navigate={navigate} />
       ) : (

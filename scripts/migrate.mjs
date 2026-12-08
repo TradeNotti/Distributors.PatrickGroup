@@ -40,24 +40,29 @@ async function backfillAccessTokens(pool) {
 // The 5L jerry can photo is real brand photography; there's no 3L product
 // photo yet, so that row gets no image rather than reusing a label that
 // visibly reads "5L" — the frontend shows a clear placeholder instead.
+// price_tzs is the per-piece price; carton_price_tzs is the (cheaper) price
+// for buying a full carton of pieces_per_carton at once. Both are real
+// figures given directly by Patrick Agro, not estimates.
 const STORE_PRODUCTS = [
-  { slug: 'nzei-sunflower-oil-3l', name: 'Nzei Sunflower Oil', size_liters: 3, price_tzs: 21000, image_path: null, sort_order: 1 },
-  { slug: 'nzei-sunflower-oil-5l', name: 'Nzei Sunflower Oil', size_liters: 5, price_tzs: 32000, image_path: '/brand/product-5l.jpg', sort_order: 2 },
+  { slug: 'nzei-sunflower-oil-3l', name: 'Nzei Sunflower Oil', size_liters: 3, price_tzs: 21000, pieces_per_carton: 6, carton_price_tzs: 106000, image_path: null, sort_order: 1 },
+  { slug: 'nzei-sunflower-oil-5l', name: 'Nzei Sunflower Oil', size_liters: 5, price_tzs: 32000, pieces_per_carton: 4, carton_price_tzs: 108000, image_path: '/brand/product-5l.jpg', sort_order: 2 },
 ];
 
 async function seedStoreProducts(pool) {
   let count = 0;
   for (const p of STORE_PRODUCTS) {
     const { rowCount } = await pool.query(
-      `insert into store_products (slug, name, size_liters, price_tzs, image_path, sort_order)
-       values ($1, $2, $3, $4, $5, $6)
+      `insert into store_products (slug, name, size_liters, price_tzs, pieces_per_carton, carton_price_tzs, image_path, sort_order)
+       values ($1, $2, $3, $4, $5, $6, $7, $8)
        on conflict (slug) do update set
          name = excluded.name,
          size_liters = excluded.size_liters,
          price_tzs = excluded.price_tzs,
+         pieces_per_carton = excluded.pieces_per_carton,
+         carton_price_tzs = excluded.carton_price_tzs,
          image_path = excluded.image_path,
          sort_order = excluded.sort_order`,
-      [p.slug, p.name, p.size_liters, p.price_tzs, p.image_path, p.sort_order],
+      [p.slug, p.name, p.size_liters, p.price_tzs, p.pieces_per_carton, p.carton_price_tzs, p.image_path, p.sort_order],
     );
     count += rowCount;
   }

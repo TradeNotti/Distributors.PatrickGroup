@@ -2,12 +2,14 @@
 
 Two things share this deploy:
 
-1. **The Nzei online store** (`/`) — a public storefront, **in Swahili**, for
-   Nzei sunflower cooking oil. Customers browse the catalog, build a cart,
-   and check out with name/phone/delivery address/payment network. Delivery
-   is free and next-day, Dar es Salaam only; payment is requested at
-   checkout (not on delivery) via mobile money (M-Pesa, Tigo Pesa, Airtel
-   Money) — there's no payment gateway wired up yet (see "Payments" below).
+1. **The Nzei online store** (`/`) — a public storefront, in English, for
+   Nzei sunflower cooking oil. Customers browse the catalog, pick a size,
+   choose to buy by the piece or by the carton, build a cart, confirm a
+   delivery location, and check out with name/phone/address. Delivery is
+   free and next-day, Dar es Salaam only. Payment is **Cash on Delivery or
+   Bank Transfer** — chosen at checkout, settled at/around delivery, not
+   charged automatically (there's no payment gateway wired up — see
+   "Payments" below).
 2. **Distributor rankings** (`/d/{token}`) — a private companion to the
    [Patrick Group / Nzei internal app](https://github.com/TradeNotti/PatrickGroup).
    Each distributor gets an unguessable link showing only their own delivery
@@ -22,39 +24,65 @@ the store.
 
 ## Store catalog
 
-Real catalog, not fabricated — currently two sizes:
+Real catalog, not fabricated — currently two sizes, each sold either by the
+individual piece or by the (cheaper, per-piece) carton:
 
-| Size | Price      |
-| ---- | ---------- |
-| 3L   | TZS 21,000 |
-| 5L   | TZS 32,000 |
+| Size | Price / piece | Pieces / carton | Price / carton |
+| ---- | -------------- | ---------------- | --------------- |
+| 3L   | TZS 21,000      | 6                 | TZS 106,000      |
+| 5L   | TZS 32,000      | 4                 | TZS 108,000      |
 
-Prices and sizes live in `scripts/migrate.mjs` (`STORE_PRODUCTS`) and are
-upserted into `store_products` on every deploy — change a price there and
-redeploy, no manual DB edit needed. There's no product photo for the 3L can
-yet, so its card shows a plain placeholder rather than reusing the 5L
+A customer can buy loose pieces, but the **minimum order for a product is
+always one carton's worth of pieces** (e.g. at least 6 pieces of the 3L,
+whether bought as 6 loose pieces or 1 carton) — enforced server-side in
+`api/orders.ts`, not just in the UI.
+
+Prices and packaging live in `scripts/migrate.mjs` (`STORE_PRODUCTS`) and
+are upserted into `store_products` on every deploy — change a number there
+and redeploy, no manual DB edit needed. There's no product photo for the 3L
+can yet, so its card shows a plain placeholder rather than reusing the 5L
 photo under a different label.
 
 ## Payments
 
-Checkout asks the customer to pick a mobile money network (M-Pesa, Tigo
-Pesa, Airtel Money) as the last step before placing the order — payment is
-part of checkout, not something deferred to delivery day. The order is
-stored with `status = 'awaiting_payment'` and `payment_provider` set, but
-**no money actually moves yet**: there's no payment gateway wired up, so
-nothing automatically charges the customer's phone. The confirmation page
-is honest about this ("you'll receive a payment request on your phone"),
-not claiming a completed transaction.
+At checkout the customer picks **Cash on Delivery** or **Bank Transfer**:
 
-The plan is to collect payment via **ClickPesa**, but that account doesn't
-exist yet. Once it does:
+- **Cash on Delivery** — pay the rider when the order arrives. No
+  reconciliation needed; `payment_status` stays `pending` and that's fine.
+- **Bank Transfer** — the real Patrick Agro account is shown on the
+  checkout page and on the order's tracking page:
 
-1. Get a ClickPesa merchant account + API credentials.
-2. Wire a new `api/payments.ts` (or extend `api/orders.ts`) to trigger a
-   real ClickPesa mobile money collection request (to `phone`, for
-   `total_tzs`, via `payment_provider`) right after the order is inserted.
-3. Add a webhook endpoint for ClickPesa's payment callback to flip the
-   order's `status` to `paid`.
+  - Account name: **PATRICK AGRO**
+  - Bank: **CRDB Bank**
+  - Account number: **0150515179800**
+
+  There's no banking API integration, so a bank-transfer order's
+  `payment_status` stays `pending` until someone checks the bank statement
+  and marks it paid by hand (`update store_orders set payment_status =
+  'paid' where access_token = '...'` — there's no admin UI for this yet).
+
+## Order tracking
+
+Placing an order returns an unguessable `access_token` (same pattern as
+`distributors.access_token`); the customer lands on `/order/{access_token}`,
+which shows:
+
+- a status timeline (`placed → confirmed → loaded → out_for_delivery →
+  delivered`, or `cancelled`)
+- their delivery details, including the confirmed GPS location if they
+  granted it (browser geolocation, reverse-geocoded via the free OSM
+  Nominatim API — if the customer declines or it fails, the typed address
+  alone is still used)
+- their payment method/status, with the bank details shown again for
+  bank-transfer orders
+- an itemized price breakdown
+- a **Cancel Order** button, available while the order is still `placed` or
+  `confirmed`
+
+**There's no admin interface yet.** Nothing advances an order's status
+past `placed` automatically — moving an order through `confirmed` →
+`delivered` currently means updating `store_orders.status` directly in the
+database until a staff-facing screen exists.
 
 ## How ranking works
 
@@ -76,9 +104,9 @@ only the numeric gap.
    pages, but the migration step below needs a role that can run DDL
    (`CREATE TABLE`/`ALTER TABLE`/`UPDATE`).
 2. `npm install`
-3. `npm run migrate` — creates the store tables, seeds/updates the product
-   catalog, and backfills distributor `access_token`s. Safe to re-run any
-   time.
+3. `npm run migrate` — creates/updates the store tables, seeds/updates the
+   product catalog, and backfills distributor `access_token`s. Safe to
+   re-run any time.
 4. `npm run dev` — runs the Vite dev server and the local API server
    together (proxied under `/api`).
 
@@ -118,20 +146,28 @@ link" button on each distributor's detail screen for this.
 - `scripts/schema.sql` / `scripts/migrate.mjs` — idempotent schema (store
   tables + the distributor `access_token` column/backfill) plus the real
   product catalog seed, wired into `vercel-build`
-- `api/products.ts` — lists the store catalog
-- `api/orders.ts` — creates an order; always recomputes prices/totals from
-  `store_products` server-side, never trusts a client-submitted price
+- `api/products.ts` — lists the store catalog, including carton packaging
+- `api/orders.ts` — creates an order; always recomputes unit prices and the
+  total from `store_products` server-side (never trusts a client-submitted
+  price), and enforces the per-product carton minimum
+- `api/order.ts` — looks up a single order (and its line items) by
+  `access_token`
+- `api/order-cancel.ts` — cancels an order by `access_token`, only while
+  its status is still `placed` or `confirmed`
 - `api/distributor.ts` — looks up a distributor by token, computes
   rank/total/gap-to-above in a single query, returns only that
   distributor's own data
-- `api/_lib/` — shared DB pool and HTTP helpers
+- `api/_lib/` — shared DB pool, HTTP, and access-token helpers
 - `scripts/dev-server.mts` — mounts `api/*.ts` on a plain Node server for
   local dev (Vite proxies `/api` to it)
 - `src/App.tsx` — a small client-side router: `/d/{token}` → ranking page,
-  everything else → the store (`/`, `/cart`, `/checkout`, `/order/{id}`)
-- `src/store/` — storefront pages (home/catalog, cart, checkout, order
-  confirmation)
-- `src/cart/CartContext.tsx` — client-side cart state, persisted to
-  `localStorage`
+  everything else → the store (`/`, `/product/{slug}`, `/cart`,
+  `/checkout`, `/order/{access_token}`)
+- `src/store/` — storefront pages (home/catalog, product detail, quantity
+  picker, cart, checkout, order tracking)
+- `src/cart/CartContext.tsx` — client-side cart state (product + unit type
+  + quantity per line), persisted to `localStorage`
+- `src/lib/store-api.ts` — typed API client, formatting helpers, and the
+  real bank account details shown at checkout
 - `public/brand/` — Nzei brand assets (logo, product photo, favicon)
   cropped from the brand guidelines deck
