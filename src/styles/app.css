@@ -401,11 +401,26 @@ button {
   overflow: hidden;
   display: flex;
   flex-direction: column;
+}
+
+.product-card-link {
+  display: flex;
+  flex-direction: column;
   width: 100%;
   padding: 0;
+  border: none;
+  background: none;
   cursor: pointer;
   font-family: inherit;
   text-align: center;
+}
+
+.product-card-actions {
+  padding: 0 18px 18px;
+}
+
+.product-card-actions .btn {
+  width: 100%;
 }
 
 .product-card-price-unit {
