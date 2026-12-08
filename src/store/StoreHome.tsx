@@ -49,10 +49,11 @@ export default function StoreHome({ navigate }: { navigate: (path: string) => vo
   return (
     <div className="store-page">
       <section className="hero">
-        <h1 className="hero-title">Pure sunflower oil, pressed for Tanzanian kitchens.</h1>
+        <h1 className="hero-title">Pure sunflower oil, made for better cooking.</h1>
         <p className="hero-sub">
-          Order online and we'll have it at your door free of charge, the very next day, anywhere in Dar es Salaam.
-          Pay cash on delivery or by bank transfer — whatever works for you.
+          From frying to sautéing, Nzei brings out the best in every dish. Order online and we'll have it at your
+          door free of charge, the very next day, anywhere in Dar es Salaam. Pay cash on delivery or by bank
+          transfer — whatever works for you.
         </p>
         <button className="btn btn-primary btn-lg" onClick={() => document.getElementById('shop')?.scrollIntoView({ behavior: 'smooth' })}>
           Shop Now
@@ -75,8 +76,8 @@ export default function StoreHome({ navigate }: { navigate: (path: string) => vo
       <section className="about-section">
         <h2 className="section-title">Asili ya Ladha — the Origin of Flavor</h2>
         <p>
-          Nzei is a Tanzanian sunflower cooking oil brand, pressed from quality local sunflower seeds for everyday
-          meals. No middlemen, no guesswork — just order online, and we bring it straight to your kitchen.
+          Nzei is pressed from quality Tanzanian sunflower seeds for cooking that comes out better — meal after
+          meal. No middlemen, no guesswork — just order online, and we bring it straight to your kitchen.
         </p>
       </section>
 
@@ -85,7 +86,7 @@ export default function StoreHome({ navigate }: { navigate: (path: string) => vo
           <div className="store-footer-col store-footer-brand">
             <img src="/brand/logo-yellow.png" alt="Nzei" className="store-footer-logo" />
             <p className="store-footer-tagline">Asili ya Ladha</p>
-            <p>Pure sunflower cooking oil, from Tanzania to your table.</p>
+            <p>Pure sunflower oil, made for better everyday cooking.</p>
           </div>
 
           <div className="store-footer-col">

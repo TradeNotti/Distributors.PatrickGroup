@@ -104,9 +104,9 @@ export default function ProductDetail({ slug, navigate }: { slug: string; naviga
         <section className="pdp-section">
           <h2 className="section-title-sm">Description</h2>
           <p>
-            Nzei Sunflower Oil is pressed from quality Tanzanian sunflower seeds — a clean, everyday oil for
-            frying, sautéing, and every meal in between. Order by the piece or stock up by the carton, and we'll
-            deliver it free, next-day, anywhere in Dar es Salaam.
+            Made for better everyday cooking — clean and reliable for frying, sautéing, and every meal in between.
+            Nzei Sunflower Oil is pressed from quality Tanzanian sunflower seeds. Order by the piece or stock up
+            by the carton, and we'll deliver it free, next-day, anywhere in Dar es Salaam.
           </p>
         </section>
 
