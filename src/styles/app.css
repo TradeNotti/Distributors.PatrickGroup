@@ -49,6 +49,14 @@ body {
   color: var(--color-text);
 }
 
+/* Belt-and-suspenders for the format-detection meta tag: on some Safari
+   versions auto-detected text (phone numbers, addresses) still renders
+   with Safari's own blue link styling unless explicitly overridden. */
+a[x-apple-data-detectors] {
+  color: inherit !important;
+  text-decoration: inherit !important;
+}
+
 h1, h2, h3 {
   font-family: var(--font-heading);
 }
