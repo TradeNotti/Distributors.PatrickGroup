@@ -49,7 +49,7 @@ export default function Checkout({ navigate }: { navigate: (path: string) => voi
           setLocation({ status: 'ready', latitude, longitude, label: `${latitude.toFixed(5)}, ${longitude.toFixed(5)}` });
         }
       },
-      () => setLocation({ status: 'error', message: 'Could not get your location. You can still place the order with your address above.' }),
+      () => setLocation({ status: 'error', message: "No problem — we couldn't get your location, but the address above is enough to deliver your order." }),
     );
   }
 
@@ -98,7 +98,7 @@ export default function Checkout({ navigate }: { navigate: (path: string) => voi
           ← Back to cart
         </button>
         <h1 className="page-title">Checkout</h1>
-        <p className="notice">Free, next-day delivery within Dar es Salaam only.</p>
+        <p className="notice">Almost there — just a few details and we'll get your order on its way. Free, next-day delivery, Dar es Salaam only.</p>
 
         <div className="field">
           <label>Full name</label>
@@ -148,7 +148,7 @@ export default function Checkout({ navigate }: { navigate: (path: string) => voi
               </button>
             ))}
           </div>
-          {paymentMethod === 'cash' && <p className="field-hint">Pay the rider in cash when your order arrives.</p>}
+          {paymentMethod === 'cash' && <p className="field-hint">Simple — just have the total ready for our rider when your order arrives.</p>}
           {paymentMethod === 'bank_transfer' && (
             <div className="bank-details-box">
               <div className="bank-details-row">
@@ -163,7 +163,7 @@ export default function Checkout({ navigate }: { navigate: (path: string) => voi
                 <span>Account number</span>
                 <span>{BANK_DETAILS.accountNumber}</span>
               </div>
-              <p className="field-hint">Please transfer the total below and keep your receipt for delivery.</p>
+              <p className="field-hint">Transfer the total below, then keep your receipt handy for our rider at delivery.</p>
             </div>
           )}
         </div>

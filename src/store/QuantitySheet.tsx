@@ -51,7 +51,7 @@ export default function QuantitySheet({ product, onClose, onAdd }: Props) {
         )}
 
         <p className="field-hint">
-          Minimum order: {product.pieces_per_carton} piece{product.pieces_per_carton > 1 ? 's' : ''} (one carton).
+          Smallest order: {product.pieces_per_carton} piece{product.pieces_per_carton > 1 ? 's' : ''} — one full carton.
         </p>
 
         <div className="qty-stepper">

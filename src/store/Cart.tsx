@@ -13,7 +13,7 @@ export default function Cart({ navigate }: { navigate: (path: string) => void })
         <h1 className="page-title">Your Cart</h1>
 
         {lines.length === 0 ? (
-          <p className="notice">Your cart is empty.</p>
+          <p className="notice">Your cart is empty — browse our oils and add something you'll enjoy.</p>
         ) : (
           <>
             <div className="cart-lines">
@@ -51,7 +51,7 @@ export default function Cart({ navigate }: { navigate: (path: string) => void })
               <span>Total</span>
               <span>{formatTzs(totalTzs)}</span>
             </div>
-            <p className="notice">Free delivery within Dar es Salaam. Pay cash on delivery or by bank transfer.</p>
+            <p className="notice">Free, next-day delivery anywhere in Dar es Salaam — pay cash on delivery or by bank transfer.</p>
             <button className="btn btn-primary btn-lg" onClick={() => navigate('/checkout')}>
               Proceed to Checkout
             </button>

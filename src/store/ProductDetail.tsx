@@ -92,7 +92,7 @@ export default function ProductDetail({ slug, navigate }: { slug: string; naviga
           </div>
           {hasCarton && (
             <div className="pdp-price-carton">
-              Buy a carton of {product.pieces_per_carton} for {formatTzs(product.carton_price_tzs as number)}
+              Stocking up? A carton of {product.pieces_per_carton} comes to {formatTzs(product.carton_price_tzs as number)}
             </div>
           )}
         </div>
@@ -104,8 +104,9 @@ export default function ProductDetail({ slug, navigate }: { slug: string; naviga
         <section className="pdp-section">
           <h2 className="section-title-sm">Description</h2>
           <p>
-            Nzei Sunflower Oil is pressed from premium Tanzanian sunflower seeds — clean, natural, and built for
-            everyday cooking. Free delivery, next-day, within Dar es Salaam.
+            Nzei Sunflower Oil is pressed from quality Tanzanian sunflower seeds — a clean, everyday oil for
+            frying, sautéing, and every meal in between. Order by the piece or stock up by the carton, and we'll
+            deliver it free, next-day, anywhere in Dar es Salaam.
           </p>
         </section>
 
@@ -118,21 +119,21 @@ export default function ProductDetail({ slug, navigate }: { slug: string; naviga
                 <td>{product.size_liters}L</td>
               </tr>
               <tr>
-                <td>Pieces per carton</td>
+                <td>Pieces per Carton</td>
                 <td>{product.pieces_per_carton}</td>
               </tr>
               <tr>
-                <td>Price per piece</td>
+                <td>Price per Piece</td>
                 <td>{formatTzs(product.price_tzs)}</td>
               </tr>
               {hasCarton && (
                 <tr>
-                  <td>Price per carton</td>
+                  <td>Price per Carton</td>
                   <td>{formatTzs(product.carton_price_tzs as number)}</td>
                 </tr>
               )}
               <tr>
-                <td>Minimum order</td>
+                <td>Minimum Order</td>
                 <td>{product.pieces_per_carton} piece{product.pieces_per_carton > 1 ? 's' : ''}</td>
               </tr>
             </tbody>

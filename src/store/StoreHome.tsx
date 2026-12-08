@@ -28,7 +28,7 @@ function ProductCard({ product, navigate }: { product: Product; navigate: (path:
         </div>
         {hasCarton && (
           <div className="product-card-carton">
-            Carton of {product.pieces_per_carton}: {formatTzs(product.carton_price_tzs as number)}
+            Also sold by the carton: {product.pieces_per_carton} for {formatTzs(product.carton_price_tzs as number)}
           </div>
         )}
       </div>
@@ -49,10 +49,10 @@ export default function StoreHome({ navigate }: { navigate: (path: string) => vo
   return (
     <div className="store-page">
       <section className="hero">
-        <h1 className="hero-title">Pure sunflower oil, from Tanzania to your kitchen.</h1>
+        <h1 className="hero-title">Pure sunflower oil, pressed for Tanzanian kitchens.</h1>
         <p className="hero-sub">
-          Free, next-day delivery within Dar es Salaam. Pay cash on delivery or by bank transfer — whichever suits
-          you.
+          Order online and we'll have it at your door free of charge, the very next day, anywhere in Dar es Salaam.
+          Pay cash on delivery or by bank transfer — whatever works for you.
         </p>
         <button className="btn btn-primary btn-lg" onClick={() => document.getElementById('shop')?.scrollIntoView({ behavior: 'smooth' })}>
           Shop Now
@@ -61,8 +61,8 @@ export default function StoreHome({ navigate }: { navigate: (path: string) => vo
 
       <section id="shop" className="product-section">
         <h2 className="section-title">Our Oils</h2>
-        {error && <p className="notice">Couldn't load products right now. Please try again later.</p>}
-        {!error && !products && <p className="notice">Loading…</p>}
+        {error && <p className="notice">We couldn't load our products just now. Please try again in a moment.</p>}
+        {!error && !products && <p className="notice">Loading our oils…</p>}
         {products && (
           <div className="product-grid">
             {products.map((p) => (
@@ -73,10 +73,10 @@ export default function StoreHome({ navigate }: { navigate: (path: string) => vo
       </section>
 
       <section className="about-section">
-        <h2 className="section-title">Built on Natural Quality</h2>
+        <h2 className="section-title">Asili ya Ladha — the Origin of Flavor</h2>
         <p>
-          Nzei is a Tanzanian sunflower cooking oil brand, built on natural quality, healthy cooking, delightful
-          flavor, and the warmth of family life.
+          Nzei is a Tanzanian sunflower cooking oil brand, pressed from quality local sunflower seeds for everyday
+          meals. No middlemen, no guesswork — just order online, and we bring it straight to your kitchen.
         </p>
       </section>
 
@@ -85,29 +85,29 @@ export default function StoreHome({ navigate }: { navigate: (path: string) => vo
           <div className="store-footer-col store-footer-brand">
             <img src="/brand/logo-yellow.png" alt="Nzei" className="store-footer-logo" />
             <p className="store-footer-tagline">Asili ya Ladha</p>
-            <p>Pure sunflower cooking oil from Tanzania.</p>
+            <p>Pure sunflower cooking oil, from Tanzania to your table.</p>
           </div>
 
           <div className="store-footer-col">
-            <h3>Customer Support</h3>
+            <h3>Get in Touch</h3>
             <p>
-              Call: <a href={SUPPORT_PHONE_HREF}>{SUPPORT_PHONE}</a>
+              Call us: <a href={SUPPORT_PHONE_HREF}>{SUPPORT_PHONE}</a>
             </p>
             <button className="link-button" onClick={() => navigate('/cart')}>
-              View cart
+              View your cart
             </button>
           </div>
 
           <div className="store-footer-col">
             <h3>Delivery</h3>
             <p>Free, next-day delivery.</p>
-            <p>Within Dar es Salaam only.</p>
+            <p>Anywhere in Dar es Salaam.</p>
           </div>
 
           <div className="store-footer-col">
             <h3>Payment</h3>
             <p>Cash on Delivery or Bank Transfer.</p>
-            <p>Choose at checkout.</p>
+            <p>Pick whichever suits you at checkout.</p>
           </div>
         </div>
         <div className="store-footer-bottom">© {new Date().getFullYear()} Nzei. All rights reserved.</div>

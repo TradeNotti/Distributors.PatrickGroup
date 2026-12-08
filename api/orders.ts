@@ -90,7 +90,7 @@ async function handler(req: Req, res: Res) {
       if (pieces < product.pieces_per_carton) {
         await client.query('rollback');
         return sendJson(res, 400, {
-          error: `minimum order for ${product.name} is ${product.pieces_per_carton} piece(s) (one carton)`,
+          error: `the smallest order for ${product.name} is ${product.pieces_per_carton} piece(s) — one full carton`,
         });
       }
     }

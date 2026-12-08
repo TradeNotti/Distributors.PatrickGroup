@@ -94,8 +94,8 @@ export default function OrderConfirmation({ token, navigate }: { token: string; 
       <div className="cart-page">
         <div className="confirmation">
           <img src="/brand/logo-green.png" alt="Nzei" className="confirmation-logo" />
-          <h1 className="page-title">Thank you for your order!</h1>
-          <p className="notice">We'll deliver free of charge, next-day, within Dar es Salaam.</p>
+          <h1 className="page-title">Thank you for choosing Nzei!</h1>
+          <p className="notice">Your order is in. We'll have it at your door free of charge, next-day, anywhere in Dar es Salaam.</p>
         </div>
 
         <section className="order-section">
@@ -119,7 +119,7 @@ export default function OrderConfirmation({ token, navigate }: { token: string; 
           <div className="deliver-to-box">
             <div>{PAYMENT_METHOD_LABELS[order.paymentMethod]}</div>
             {order.paymentMethod === 'cash' ? (
-              <p className="field-hint">Pay the rider in cash when your order arrives.</p>
+              <p className="field-hint">Just have the total ready for our rider when your order arrives.</p>
             ) : (
               <div className="bank-details-box">
                 <div className="bank-details-row">
@@ -141,7 +141,7 @@ export default function OrderConfirmation({ token, navigate }: { token: string; 
         </section>
 
         <section className="order-section">
-          <h2 className="section-title-sm">Price Details</h2>
+          <h2 className="section-title-sm">Order Summary</h2>
           <div className="cart-lines">
             {order.items.map((item, i) => (
               <div key={i} className="cart-line">
