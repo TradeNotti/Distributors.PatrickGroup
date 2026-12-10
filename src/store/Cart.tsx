@@ -1,19 +1,21 @@
 import { useCart } from '../cart/CartContext';
+import { useLanguage } from '../lib/i18n';
 import { formatTzs } from '../lib/store-api';
 
 export default function Cart({ navigate }: { navigate: (path: string) => void }) {
   const { lines, setQuantity, removeItem, totalTzs } = useCart();
+  const { t } = useLanguage();
 
   return (
     <div className="store-page">
       <div className="cart-page">
         <button className="back-link" onClick={() => navigate('/')}>
-          ← Continue shopping
+          ← {t('cart.continueShopping')}
         </button>
-        <h1 className="page-title">Your Cart</h1>
+        <h1 className="page-title">{t('cart.title')}</h1>
 
         {lines.length === 0 ? (
-          <p className="notice">Your cart is empty — browse our oils and add something you'll enjoy.</p>
+          <p className="notice">{t('cart.empty')}</p>
         ) : (
           <>
             <div className="cart-lines">
@@ -25,8 +27,9 @@ export default function Cart({ navigate }: { navigate: (path: string) => void })
                     <div className="cart-line-info">
                       <div className="cart-line-name">{line.product.name}</div>
                       <div className="cart-line-size">
-                        {line.product.size_liters}L · {line.unitType === 'carton' ? `Carton of ${line.product.pieces_per_carton}` : 'Piece'} ·{' '}
-                        {formatTzs(unitPrice)} each
+                        {line.product.size_liters}L ·{' '}
+                        {line.unitType === 'carton' ? t('cart.carton', { count: line.product.pieces_per_carton }) : t('cart.piece')} ·{' '}
+                        {formatTzs(unitPrice)} {t('cart.each')}
                       </div>
                     </div>
                     <div className="cart-line-controls">
@@ -38,7 +41,7 @@ export default function Cart({ navigate }: { navigate: (path: string) => void })
                         onChange={(e) => setQuantity(line.product.id, line.unitType, Math.max(minQuantity, Number(e.target.value) || minQuantity))}
                       />
                       <button className="link-button" onClick={() => removeItem(line.product.id, line.unitType)}>
-                        Remove
+                        {t('cart.remove')}
                       </button>
                     </div>
                     <div className="cart-line-subtotal">{formatTzs(unitPrice * line.quantity)}</div>
@@ -48,12 +51,12 @@ export default function Cart({ navigate }: { navigate: (path: string) => void })
             </div>
 
             <div className="cart-total-row">
-              <span>Total</span>
+              <span>{t('cart.total')}</span>
               <span>{formatTzs(totalTzs)}</span>
             </div>
-            <p className="notice">Free, next-day delivery anywhere in Dar es Salaam — pay cash on delivery or by bank transfer.</p>
+            <p className="notice">{t('cart.deliveryNotice')}</p>
             <button className="btn btn-primary btn-lg" onClick={() => navigate('/checkout')}>
-              Proceed to Checkout
+              {t('cart.proceedToCheckout')}
             </button>
           </>
         )}

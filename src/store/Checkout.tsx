@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useCart } from '../cart/CartContext';
-import { BANK_DETAILS, formatTzs, placeOrder, PAYMENT_METHOD_LABELS } from '../lib/store-api';
+import { useLanguage } from '../lib/i18n';
+import { BANK_DETAILS, formatTzs, placeOrder } from '../lib/store-api';
 import type { PaymentMethod } from '../lib/store-api';
 
 const METHODS: PaymentMethod[] = ['cash', 'bank_transfer'];
@@ -22,6 +23,7 @@ async function reverseGeocode(latitude: number, longitude: number): Promise<stri
 
 export default function Checkout({ navigate }: { navigate: (path: string) => void }) {
   const { lines, totalTzs, clear } = useCart();
+  const { t } = useLanguage();
   const [customerName, setCustomerName] = useState('');
   const [phone, setPhone] = useState('');
   const [address, setAddress] = useState('');
@@ -35,7 +37,7 @@ export default function Checkout({ navigate }: { navigate: (path: string) => voi
 
   function handleConfirmLocation() {
     if (!navigator.geolocation) {
-      setLocation({ status: 'error', message: 'Location is not supported on this device.' });
+      setLocation({ status: 'error', message: t('checkout.locationUnsupported') });
       return;
     }
     setLocation({ status: 'locating' });
@@ -49,7 +51,7 @@ export default function Checkout({ navigate }: { navigate: (path: string) => voi
           setLocation({ status: 'ready', latitude, longitude, label: `${latitude.toFixed(5)}, ${longitude.toFixed(5)}` });
         }
       },
-      () => setLocation({ status: 'error', message: "No problem — we couldn't get your location, but the address above is enough to deliver your order." }),
+      () => setLocation({ status: 'error', message: t('checkout.locationError') }),
     );
   }
 
@@ -72,7 +74,7 @@ export default function Checkout({ navigate }: { navigate: (path: string) => voi
       clear();
       navigate(`/order/${result.accessToken}`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong while placing your order.');
+      setError(err instanceof Error ? err.message : t('checkout.genericError'));
     } finally {
       setSubmitting(false);
     }
@@ -82,9 +84,9 @@ export default function Checkout({ navigate }: { navigate: (path: string) => voi
     return (
       <div className="store-page">
         <div className="cart-page">
-          <p className="notice">Your cart is empty.</p>
+          <p className="notice">{t('checkout.cartEmpty')}</p>
           <button className="btn btn-primary" onClick={() => navigate('/')}>
-            Shop Now
+            {t('checkout.shopNow')}
           </button>
         </div>
       </div>
@@ -95,47 +97,47 @@ export default function Checkout({ navigate }: { navigate: (path: string) => voi
     <div className="store-page">
       <div className="cart-page">
         <button className="back-link" onClick={() => navigate('/cart')}>
-          ← Back to cart
+          ← {t('checkout.backToCart')}
         </button>
-        <h1 className="page-title">Checkout</h1>
-        <p className="notice">Almost there — just a few details and we'll get your order on its way. Free, next-day delivery, Dar es Salaam only.</p>
+        <h1 className="page-title">{t('checkout.title')}</h1>
+        <p className="notice">{t('checkout.intro')}</p>
 
         <div className="field">
-          <label>Full name</label>
-          <input className="input" value={customerName} onChange={(e) => setCustomerName(e.target.value)} placeholder="Your name" />
+          <label>{t('checkout.fullName')}</label>
+          <input className="input" value={customerName} onChange={(e) => setCustomerName(e.target.value)} placeholder={t('checkout.fullNamePlaceholder')} />
         </div>
         <div className="field">
-          <label>Phone number</label>
-          <input className="input" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="e.g. 0712 345 678" />
+          <label>{t('checkout.phone')}</label>
+          <input className="input" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder={t('checkout.phonePlaceholder')} />
         </div>
         <div className="field">
-          <label>Delivery address (Dar es Salaam)</label>
-          <input className="input" value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Street, ward/area" />
+          <label>{t('checkout.address')}</label>
+          <input className="input" value={address} onChange={(e) => setAddress(e.target.value)} placeholder={t('checkout.addressPlaceholder')} />
         </div>
         <div className="field">
-          <label>Additional notes (optional)</label>
-          <input className="input" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Landmark, preferred time, etc." />
+          <label>{t('checkout.notes')}</label>
+          <input className="input" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={t('checkout.notesPlaceholder')} />
         </div>
 
         <div className="field">
-          <label>Delivery location</label>
+          <label>{t('checkout.deliveryLocation')}</label>
           {location.status === 'ready' ? (
             <div className="location-confirmed">
               <span>📍 {location.label}</span>
               <button className="link-button" onClick={handleConfirmLocation}>
-                Update
+                {t('checkout.updateLocation')}
               </button>
             </div>
           ) : (
             <button type="button" className="btn btn-secondary" onClick={handleConfirmLocation} disabled={location.status === 'locating'}>
-              {location.status === 'locating' ? 'Locating…' : 'Confirm My Location'}
+              {location.status === 'locating' ? t('checkout.locating') : t('checkout.confirmLocation')}
             </button>
           )}
           {location.status === 'error' && <p className="field-hint">{location.message}</p>}
         </div>
 
         <div className="field">
-          <label>Payment method</label>
+          <label>{t('checkout.paymentMethod')}</label>
           <div className="payment-options">
             {METHODS.map((m) => (
               <button
@@ -144,39 +146,39 @@ export default function Checkout({ navigate }: { navigate: (path: string) => voi
                 className={`payment-option${paymentMethod === m ? ' payment-option-selected' : ''}`}
                 onClick={() => setPaymentMethod(m)}
               >
-                {PAYMENT_METHOD_LABELS[m]}
+                {t(`payment.${m}`)}
               </button>
             ))}
           </div>
-          {paymentMethod === 'cash' && <p className="field-hint">Simple — just have the total ready for our rider when your order arrives.</p>}
+          {paymentMethod === 'cash' && <p className="field-hint">{t('checkout.cashHint')}</p>}
           {paymentMethod === 'bank_transfer' && (
             <div className="bank-details-box">
               <div className="bank-details-row">
-                <span>Account name</span>
+                <span>{t('checkout.accountName')}</span>
                 <span>{BANK_DETAILS.accountName}</span>
               </div>
               <div className="bank-details-row">
-                <span>Bank</span>
+                <span>{t('checkout.bank')}</span>
                 <span>{BANK_DETAILS.bankName}</span>
               </div>
               <div className="bank-details-row">
-                <span>Account number</span>
+                <span>{t('checkout.accountNumber')}</span>
                 <span>{BANK_DETAILS.accountNumber}</span>
               </div>
-              <p className="field-hint">Transfer the total below, then keep your receipt handy for our rider at delivery.</p>
+              <p className="field-hint">{t('checkout.bankHint')}</p>
             </div>
           )}
         </div>
 
         <div className="cart-total-row">
-          <span>Total</span>
+          <span>{t('checkout.total')}</span>
           <span>{formatTzs(totalTzs)}</span>
         </div>
 
         {error && <p className="notice notice-error">{error}</p>}
 
         <button className="btn btn-primary btn-lg" disabled={!canSubmit} onClick={handleSubmit}>
-          {submitting ? 'Placing order…' : 'Place Order'}
+          {submitting ? t('checkout.placingOrder') : t('checkout.placeOrder')}
         </button>
       </div>
     </div>

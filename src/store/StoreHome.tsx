@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useCart } from '../cart/CartContext';
+import { useLanguage } from '../lib/i18n';
 import { fetchProducts, formatTzs } from '../lib/store-api';
-import type { Product, UnitType } from '../lib/store-api';
+import type { Product } from '../lib/store-api';
 import QuantitySheet from './QuantitySheet';
+import type { UnitType } from '../lib/store-api';
 
 const SUPPORT_PHONE = '+255 747 071 214';
 const SUPPORT_PHONE_HREF = 'tel:+255747071214';
@@ -16,6 +18,7 @@ function ProductCard({
   navigate: (path: string) => void;
   onAddToCart: (product: Product) => void;
 }) {
+  const { t } = useLanguage();
   const hasCarton = product.carton_price_tzs != null && product.pieces_per_carton > 1;
 
   return (
@@ -27,26 +30,29 @@ function ProductCard({
           ) : (
             <div className="product-card-placeholder">
               <span>{product.size_liters}L</span>
-              <small>Photo coming soon</small>
+              <small>{t('home.placeholder.comingSoon')}</small>
             </div>
           )}
         </div>
         <div className="product-card-body">
           <div className="product-card-name">{product.name}</div>
-          <div className="product-card-size">{product.size_liters}L jerry can</div>
+          <div className="product-card-size">{t('home.card.jerryCan', { size: product.size_liters })}</div>
           <div className="product-card-price">
-            {formatTzs(product.price_tzs)} <span className="product-card-price-unit">/ piece</span>
+            {formatTzs(product.price_tzs)} <span className="product-card-price-unit">{t('home.card.perPiece')}</span>
           </div>
           {hasCarton && (
             <div className="product-card-carton">
-              Carton of {product.pieces_per_carton}: {formatTzs(product.carton_price_tzs as number)}
+              {t('home.card.cartonLabel', {
+                count: product.pieces_per_carton,
+                price: formatTzs(product.carton_price_tzs as number),
+              })}
             </div>
           )}
         </div>
       </button>
       <div className="product-card-actions">
         <button className="btn btn-primary" onClick={() => onAddToCart(product)}>
-          Add to Cart
+          {t('home.card.addToCart')}
         </button>
       </div>
     </div>
@@ -55,6 +61,7 @@ function ProductCard({
 
 export default function StoreHome({ navigate }: { navigate: (path: string) => void }) {
   const { addItem } = useCart();
+  const { t } = useLanguage();
   const [products, setProducts] = useState<Product[] | null>(null);
   const [error, setError] = useState(false);
   const [sheetProduct, setSheetProduct] = useState<Product | null>(null);
@@ -72,20 +79,17 @@ export default function StoreHome({ navigate }: { navigate: (path: string) => vo
   return (
     <div className="store-page">
       <section className="hero">
-        <h1 className="hero-title">Pure sunflower oil, better cooking. Everyday.</h1>
-        <p className="hero-sub">
-          Great meals start with great oil. Order online and we'll deliver it free, the very next day, anywhere in
-          Dar es Salaam. Pay cash on delivery or by bank transfer, whichever suits you.
-        </p>
+        <h1 className="hero-title">{t('home.hero.title')}</h1>
+        <p className="hero-sub">{t('home.hero.sub')}</p>
         <button className="btn btn-primary btn-lg" onClick={() => document.getElementById('shop')?.scrollIntoView({ behavior: 'smooth' })}>
-          Shop Now
+          {t('home.hero.shopNow')}
         </button>
       </section>
 
       <section id="shop" className="product-section">
-        <h2 className="section-title">Our Products</h2>
-        {error && <p className="notice">We couldn't load our products just now. Please try again in a moment.</p>}
-        {!error && !products && <p className="notice">Loading our oils…</p>}
+        <h2 className="section-title">{t('home.products.title')}</h2>
+        {error && <p className="notice">{t('home.products.loadError')}</p>}
+        {!error && !products && <p className="notice">{t('home.products.loading')}</p>}
         {products && (
           <div className="product-grid">
             {products.map((p) => (
@@ -98,11 +102,8 @@ export default function StoreHome({ navigate }: { navigate: (path: string) => vo
       {sheetProduct && <QuantitySheet product={sheetProduct} onClose={() => setSheetProduct(null)} onAdd={handleAdd} />}
 
       <section className="about-section">
-        <h2 className="section-title">Asili ya Ladha — the Origin of Flavor</h2>
-        <p>
-          Nzei is pressed from quality Tanzanian sunflower seeds for cooking that comes out better — meal after
-          meal. No middlemen, no guesswork — just order online, and we bring it straight to your kitchen.
-        </p>
+        <h2 className="section-title">{t('home.about.title')}</h2>
+        <p>{t('home.about.body')}</p>
       </section>
 
       <footer className="store-footer">
@@ -110,35 +111,35 @@ export default function StoreHome({ navigate }: { navigate: (path: string) => vo
           <div className="store-footer-col store-footer-brand">
             <img src="/brand/logo-yellow.png" alt="Nzei" className="store-footer-logo" />
             <p className="store-footer-tagline">Asili ya Ladha</p>
-            <p>Pure sunflower oil, made for better everyday cooking.</p>
+            <p>{t('footer.brandLine')}</p>
           </div>
 
           <div className="store-footer-col">
-            <h3>Get in Touch</h3>
-            <p>Call us:</p>
+            <h3>{t('footer.getInTouch')}</h3>
+            <p>{t('footer.callUs')}</p>
             <p>
               <a href={SUPPORT_PHONE_HREF} className="store-footer-phone">
                 {SUPPORT_PHONE}
               </a>
             </p>
             <button className="link-button" onClick={() => navigate('/cart')}>
-              View your cart
+              {t('footer.viewCart')}
             </button>
           </div>
 
           <div className="store-footer-col">
-            <h3>Delivery</h3>
-            <p>Free, next-day delivery.</p>
-            <p>Anywhere in Dar es Salaam.</p>
+            <h3>{t('footer.delivery')}</h3>
+            <p>{t('footer.deliveryFree')}</p>
+            <p>{t('footer.deliveryArea')}</p>
           </div>
 
           <div className="store-footer-col">
-            <h3>Payment</h3>
-            <p>Cash on Delivery or Bank Transfer.</p>
-            <p>Pick whichever suits you at checkout.</p>
+            <h3>{t('footer.payment')}</h3>
+            <p>{t('footer.paymentMethods')}</p>
+            <p>{t('footer.paymentChoice')}</p>
           </div>
         </div>
-        <div className="store-footer-bottom">© {new Date().getFullYear()} Nzei. All rights reserved.</div>
+        <div className="store-footer-bottom">© {new Date().getFullYear()} Nzei. {t('footer.rights')}</div>
       </footer>
     </div>
   );

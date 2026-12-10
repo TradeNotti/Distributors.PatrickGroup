@@ -19,11 +19,6 @@ export type UnitType = 'piece' | 'carton';
 
 export type PaymentMethod = 'cash' | 'bank_transfer';
 
-export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
-  cash: 'Cash on Delivery',
-  bank_transfer: 'Bank Transfer',
-};
-
 // Real Patrick Agro bank account — shown to the customer at checkout and on
 // their order page whenever they choose Bank Transfer. Never invent or
 // change these details.

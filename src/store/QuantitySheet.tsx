@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useLanguage } from '../lib/i18n';
 import { formatTzs } from '../lib/store-api';
 import type { Product, UnitType } from '../lib/store-api';
 
@@ -9,6 +10,7 @@ type Props = {
 };
 
 export default function QuantitySheet({ product, onClose, onAdd }: Props) {
+  const { t } = useLanguage();
   const hasCarton = product.carton_price_tzs != null && product.pieces_per_carton > 1;
   const [unitType, setUnitType] = useState<UnitType>('piece');
   // Minimum order is always one carton's worth of pieces, even when buying
@@ -38,20 +40,22 @@ export default function QuantitySheet({ product, onClose, onAdd }: Props) {
               className={`unit-toggle-option${unitType === 'piece' ? ' unit-toggle-selected' : ''}`}
               onClick={() => selectUnitType('piece')}
             >
-              By Piece
+              {t('sheet.byPiece')}
             </button>
             <button
               type="button"
               className={`unit-toggle-option${unitType === 'carton' ? ' unit-toggle-selected' : ''}`}
               onClick={() => selectUnitType('carton')}
             >
-              By Carton ({product.pieces_per_carton} pcs)
+              {t('sheet.byCarton', { count: product.pieces_per_carton })}
             </button>
           </div>
         )}
 
         <p className="field-hint">
-          Smallest order: {product.pieces_per_carton} piece{product.pieces_per_carton > 1 ? 's' : ''} — one full carton.
+          {product.pieces_per_carton === 1
+            ? t('sheet.minOrderOne')
+            : t('sheet.minOrderMany', { count: product.pieces_per_carton })}
         </p>
 
         <div className="qty-stepper">
@@ -70,7 +74,7 @@ export default function QuantitySheet({ product, onClose, onAdd }: Props) {
         </div>
 
         <div className="sheet-total-row">
-          <span>Total</span>
+          <span>{t('sheet.total')}</span>
           <span>{formatTzs(lineTotal)}</span>
         </div>
 
@@ -81,7 +85,7 @@ export default function QuantitySheet({ product, onClose, onAdd }: Props) {
             onClose();
           }}
         >
-          Add to Cart
+          {t('sheet.addToCart')}
         </button>
       </div>
     </div>

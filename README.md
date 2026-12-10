@@ -84,6 +84,15 @@ past `placed` automatically — moving an order through `confirmed` →
 `delivered` currently means updating `store_orders.status` directly in the
 database until a staff-facing screen exists.
 
+## Language
+
+The whole site (store and distributor ranking page) supports English and
+Swahili, toggled with the EN/SW switch in the header. The choice is saved
+in the browser (`localStorage`) and carries across pages and reloads.
+Translations live as flat key → string dictionaries in `src/lib/i18n.tsx`;
+there's no translation service or build step, so adding a new piece of UI
+copy means adding its key to both the `en` and `sw` dictionaries there.
+
 ## How ranking works
 
 Distributors are ranked by delivery count (rows in `deliveries` where
@@ -169,5 +178,7 @@ link" button on each distributor's detail screen for this.
   + quantity per line), persisted to `localStorage`
 - `src/lib/store-api.ts` — typed API client, formatting helpers, and the
   real bank account details shown at checkout
+- `src/lib/i18n.tsx` — English/Swahili dictionaries, `LanguageProvider`,
+  and the `useLanguage()`/`t()` hook used throughout the UI
 - `public/brand/` — Nzei brand assets (logo, product photo, favicon)
   cropped from the brand guidelines deck

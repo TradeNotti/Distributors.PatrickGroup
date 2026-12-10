@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { fetchDistributorStats } from './lib/api';
 import type { DistributorStats } from './lib/api';
 import { CartProvider, useCart } from './cart/CartContext';
+import { LanguageProvider, useLanguage } from './lib/i18n';
+import type { Lang } from './lib/i18n';
 import StoreHome from './store/StoreHome';
 import ProductDetail from './store/ProductDetail';
 import Cart from './store/Cart';
@@ -26,48 +28,72 @@ function useRouter(): [string, (path: string) => void] {
   return [path, navigate];
 }
 
+function LanguageToggle() {
+  const { lang, setLang } = useLanguage();
+  const options: Lang[] = ['en', 'sw'];
+  return (
+    <div className="lang-toggle">
+      {options.map((l) => (
+        <button
+          key={l}
+          type="button"
+          className={`lang-toggle-option${lang === l ? ' lang-toggle-selected' : ''}`}
+          onClick={() => setLang(l)}
+        >
+          {l.toUpperCase()}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 function NotFoundCard() {
+  const { t } = useLanguage();
   return (
     <div className="page">
       <div className="card">
         <div className="brand">Nzei</div>
-        <p className="notice">This page doesn't exist.</p>
+        <p className="notice">{t('ranking.notFoundPage')}</p>
       </div>
     </div>
   );
 }
 
 function InvalidLinkCard() {
+  const { t } = useLanguage();
   return (
     <div className="page">
       <div className="card">
+        <LanguageToggle />
         <div className="brand">Nzei</div>
-        <p className="notice">
-          This link isn't valid. Make sure you copied the full URL, or ask Nzei to send you your link again.
-        </p>
+        <p className="notice">{t('ranking.invalidLink')}</p>
       </div>
     </div>
   );
 }
 
 function ErrorCard() {
+  const { t } = useLanguage();
   return (
     <div className="page">
       <div className="card">
+        <LanguageToggle />
         <div className="brand">Nzei</div>
-        <p className="notice">Something went wrong while loading your stats. Please try again later.</p>
+        <p className="notice">{t('ranking.loadError')}</p>
       </div>
     </div>
   );
 }
 
-function gapMessage(stats: DistributorStats): string {
-  if (stats.gapAbove === null) return "You're currently ranked #1 — no one is ahead of you.";
-  if (stats.gapAbove === 0) return "You're tied with the distributor right above you.";
-  return `You're behind by ${stats.gapAbove} ${stats.gapAbove === 1 ? 'delivery' : 'deliveries'} from the distributor above you.`;
+function gapMessage(stats: DistributorStats, t: (key: string, vars?: Record<string, string | number>) => string): string {
+  if (stats.gapAbove === null) return t('ranking.rank1');
+  if (stats.gapAbove === 0) return t('ranking.tied');
+  if (stats.gapAbove === 1) return t('ranking.behindOne');
+  return t('ranking.behindMany', { count: stats.gapAbove });
 }
 
 function DistributorPage({ token }: { token: string }) {
+  const { t } = useLanguage();
   const [state, setState] = useState<
     { status: 'loading' } | { status: 'not-found' } | { status: 'error' } | { status: 'ready'; stats: DistributorStats }
   >({ status: 'loading' });
@@ -95,23 +121,24 @@ function DistributorPage({ token }: { token: string }) {
   return (
     <div className="page">
       <div className="card">
+        <LanguageToggle />
         <div className="brand">Nzei</div>
         <h1 className="dist-name">{stats.name}</h1>
-        <p className="dist-sub">Distributor Ranking</p>
+        <p className="dist-sub">{t('ranking.subtitle')}</p>
 
         <div className="stat-count">{stats.deliveryCount}</div>
-        <div className="stat-count-label">deliveries recorded</div>
+        <div className="stat-count-label">{t('ranking.deliveriesRecorded')}</div>
 
         <div className="rank-row">
           <span className="rank-value">
-            #{stats.rank} <span className="rank-total">of {stats.total}</span>
+            #{stats.rank} <span className="rank-total">{t('ranking.of')} {stats.total}</span>
           </span>
         </div>
 
         {stats.rank === 1 ? (
-          <p className="lede-line">{gapMessage(stats)}</p>
+          <p className="lede-line">{gapMessage(stats, t)}</p>
         ) : (
-          <p className="gap-line">{gapMessage(stats)}</p>
+          <p className="gap-line">{gapMessage(stats, t)}</p>
         )}
       </div>
     </div>
@@ -120,15 +147,19 @@ function DistributorPage({ token }: { token: string }) {
 
 function StoreHeader({ navigate }: { navigate: (path: string) => void }) {
   const { itemCount } = useCart();
+  const { t } = useLanguage();
   return (
     <header className="store-header">
       <button className="store-header-logo" onClick={() => navigate('/')}>
         <img src="/brand/logo-green.png" alt="Nzei" />
         <span className="store-header-tagline">Asili ya Ladha</span>
       </button>
-      <button className="store-header-cart" onClick={() => navigate('/cart')}>
-        Cart{itemCount > 0 ? ` (${itemCount})` : ''}
-      </button>
+      <div className="store-header-actions">
+        <LanguageToggle />
+        <button className="store-header-cart" onClick={() => navigate('/cart')}>
+          {t('header.cart')}{itemCount > 0 ? ` (${itemCount})` : ''}
+        </button>
+      </div>
     </header>
   );
 }
@@ -161,13 +192,15 @@ export default function App() {
   const [path, navigate] = useRouter();
   const distributorMatch = path.match(/^\/d\/([^/]+)\/?$/);
 
-  if (distributorMatch) {
-    return <DistributorPage token={decodeURIComponent(distributorMatch[1])} />;
-  }
-
   return (
-    <CartProvider>
-      <StoreRoutes path={path} navigate={navigate} />
-    </CartProvider>
+    <LanguageProvider>
+      {distributorMatch ? (
+        <DistributorPage token={decodeURIComponent(distributorMatch[1])} />
+      ) : (
+        <CartProvider>
+          <StoreRoutes path={path} navigate={navigate} />
+        </CartProvider>
+      )}
+    </LanguageProvider>
   );
 }

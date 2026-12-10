@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
 import { useCart } from '../cart/CartContext';
+import { useLanguage } from '../lib/i18n';
 import { fetchProducts, formatTzs } from '../lib/store-api';
 import type { Product, UnitType } from '../lib/store-api';
 import QuantitySheet from './QuantitySheet';
 
 export default function ProductDetail({ slug, navigate }: { slug: string; navigate: (path: string) => void }) {
   const { addItem } = useCart();
+  const { t } = useLanguage();
   const [products, setProducts] = useState<Product[] | null>(null);
   const [error, setError] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -21,7 +23,7 @@ export default function ProductDetail({ slug, navigate }: { slug: string; naviga
     return (
       <div className="store-page">
         <div className="cart-page">
-          <p className="notice">Could not load this product right now. Please try again later.</p>
+          <p className="notice">{t('pdp.loadError')}</p>
         </div>
       </div>
     );
@@ -33,9 +35,9 @@ export default function ProductDetail({ slug, navigate }: { slug: string; naviga
     return (
       <div className="store-page">
         <div className="cart-page">
-          <p className="notice">We couldn't find that product.</p>
+          <p className="notice">{t('pdp.notFound')}</p>
           <button className="btn btn-primary" onClick={() => navigate('/')}>
-            Back to shop
+            {t('pdp.backToShop')}
           </button>
         </div>
       </div>
@@ -55,7 +57,7 @@ export default function ProductDetail({ slug, navigate }: { slug: string; naviga
     <div className="store-page">
       <div className="pdp-page">
         <button className="back-link" onClick={() => navigate('/')}>
-          ← Back to shop
+          ← {t('pdp.backToShop')}
         </button>
 
         <div className="pdp-image">
@@ -64,7 +66,7 @@ export default function ProductDetail({ slug, navigate }: { slug: string; naviga
           ) : (
             <div className="product-card-placeholder">
               <span>{product.size_liters}L</span>
-              <small>Photo coming soon</small>
+              <small>{t('home.placeholder.comingSoon')}</small>
             </div>
           )}
         </div>
@@ -88,53 +90,56 @@ export default function ProductDetail({ slug, navigate }: { slug: string; naviga
 
         <div className="pdp-pricing">
           <div className="pdp-price-piece">
-            {formatTzs(product.price_tzs)} <span className="pdp-price-unit">/ piece</span>
+            {formatTzs(product.price_tzs)} <span className="pdp-price-unit">{t('home.card.perPiece')}</span>
           </div>
           {hasCarton && (
             <div className="pdp-price-carton">
-              Stocking up? A carton of {product.pieces_per_carton} comes to {formatTzs(product.carton_price_tzs as number)}
+              {t('pdp.stockingUp', {
+                count: product.pieces_per_carton,
+                price: formatTzs(product.carton_price_tzs as number),
+              })}
             </div>
           )}
         </div>
 
         <button className="btn btn-primary btn-lg" onClick={() => setSheetOpen(true)}>
-          {added ? 'Added to Cart' : 'Add to Cart'}
+          {added ? t('pdp.addedToCart') : t('pdp.addToCart')}
         </button>
 
         <section className="pdp-section">
-          <h2 className="section-title-sm">Description</h2>
-          <p>
-            Made for better everyday cooking — clean and reliable for frying, sautéing, and every meal in between.
-            Nzei Sunflower Oil is pressed from quality Tanzanian sunflower seeds. Order by the piece or stock up
-            by the carton, and we'll deliver it free, next-day, anywhere in Dar es Salaam.
-          </p>
+          <h2 className="section-title-sm">{t('pdp.description')}</h2>
+          <p>{t('pdp.descriptionBody')}</p>
         </section>
 
         <section className="pdp-section">
-          <h2 className="section-title-sm">Technical Details</h2>
+          <h2 className="section-title-sm">{t('pdp.technicalDetails')}</h2>
           <table className="tech-table">
             <tbody>
               <tr>
-                <td>Size</td>
+                <td>{t('pdp.size')}</td>
                 <td>{product.size_liters}L</td>
               </tr>
               <tr>
-                <td>Pieces per Carton</td>
+                <td>{t('pdp.piecesPerCarton')}</td>
                 <td>{product.pieces_per_carton}</td>
               </tr>
               <tr>
-                <td>Price per Piece</td>
+                <td>{t('pdp.pricePerPiece')}</td>
                 <td>{formatTzs(product.price_tzs)}</td>
               </tr>
               {hasCarton && (
                 <tr>
-                  <td>Price per Carton</td>
+                  <td>{t('pdp.pricePerCarton')}</td>
                   <td>{formatTzs(product.carton_price_tzs as number)}</td>
                 </tr>
               )}
               <tr>
-                <td>Minimum Order</td>
-                <td>{product.pieces_per_carton} piece{product.pieces_per_carton > 1 ? 's' : ''}</td>
+                <td>{t('pdp.minimumOrder')}</td>
+                <td>
+                  {product.pieces_per_carton === 1
+                    ? t('pdp.minimumOrderOne')
+                    : t('pdp.minimumOrderMany', { count: product.pieces_per_carton })}
+                </td>
               </tr>
             </tbody>
           </table>

@@ -354,6 +354,12 @@ button {
   }
 }
 
+.store-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
 .store-header-cart {
   background: none;
   border: 1px solid color-mix(in srgb, #ffffff 30%, transparent);
@@ -363,6 +369,36 @@ button {
   font-weight: 600;
   font-size: 13px;
   cursor: pointer;
+}
+
+/* ---- Language toggle (header + ranking card) ---- */
+
+.lang-toggle {
+  display: flex;
+  gap: 4px;
+}
+
+.card .lang-toggle {
+  justify-content: center;
+  margin-bottom: 14px;
+}
+
+.lang-toggle-option {
+  background: none;
+  border: 1px solid color-mix(in srgb, #ffffff 30%, transparent);
+  border-radius: 999px;
+  padding: 4px 10px;
+  color: color-mix(in srgb, #ffffff 70%, transparent);
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+}
+
+.lang-toggle-selected {
+  background: var(--color-golden-harvest);
+  border-color: var(--color-golden-harvest);
+  color: var(--color-charcoal-olive);
 }
 
 /* ---- Hero ---- */
