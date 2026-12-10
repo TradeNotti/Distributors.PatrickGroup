@@ -83,7 +83,7 @@ export default function StoreHome({ navigate }: { navigate: (path: string) => vo
       </section>
 
       <section id="shop" className="product-section">
-        <h2 className="section-title">Our Oils</h2>
+        <h2 className="section-title">Our Products</h2>
         {error && <p className="notice">We couldn't load our products just now. Please try again in a moment.</p>}
         {!error && !products && <p className="notice">Loading our oils…</p>}
         {products && (
